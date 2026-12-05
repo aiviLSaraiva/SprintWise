@@ -1,44 +1,42 @@
 # SprintWise
 
-Projeto da disciplina de Programação Orientada a Objetos (POO) da UFC.
+Projeto de POO da UFC.
 
-O SprintWise é um organizador acadêmico. A ideia é reunir em um só programa as disciplinas, os projetos, as tarefas e os eventos da faculdade.
+O SprintWise é um organizador acadêmico para reunir disciplinas, projetos, tarefas e eventos da faculdade.
 
 ## Tecnologias
 
 - Java
-- Java Swing para a interface
-- Arquivos locais para guardar os dados
+- Java Swing
+- Arquivos locais (parte de persistência ainda será desenvolvida)
 
-Não usamos bibliotecas externas nesta primeira versão.
+## Funcionalidades planejadas
 
-## Funcionalidades do projeto
-
-- Cadastrar e consultar disciplinas
+- Cadastrar disciplinas
 - Organizar projetos e tarefas
 - Registrar provas e outros eventos
-- Acompanhar prazos e o andamento dos projetos
-- Salvar as informações para usar novamente depois
+- Acompanhar prazos
+- Salvar os dados para usar depois
 
-As funções serão implementadas aos poucos durante o desenvolvimento.
+As funções estão sendo feitas aos poucos. No momento, a interface principal permite navegar pelas áreas do sistema e algumas classes do modelo já foram criadas.
 
-## Organização dos arquivos
+## Organização
 
-- `src/modelo`: classes que representam disciplinas, projetos, tarefas e eventos
-- `src/menus`: telas feitas com Java Swing
-- `src/servicos`: operações e regras do programa
+- `src/modelo`: classes de Disciplina, Projeto, Tarefa e Evento
+- `src/menus`: telas do programa
+- `src/servicos`: operações usadas pelas telas
 - `src/persistencia`: leitura e gravação dos dados
-- `data`: arquivos usados para guardar as informações
-- `testes`: testes feitos pela equipe
+- `data`: arquivos de dados
+- `testes`: testes do programa
 - `docs`: documentos do projeto
 
-## Como abrir a interface
+## Executar
 
-É necessário ter o Java instalado. Na pasta principal do projeto, execute:
+É necessário ter o JDK instalado. Na pasta principal, abra o terminal e execute:
 
 ```bash
-javac -d out src/menus/TelaPrincipal.java
+javac -d out src/modelo/*.java src/menus/*.java
 java -cp out menus.TelaPrincipal
 ```
 
-A tela principal já permite navegar pelas áreas do sistema. Os cadastros e as outras funções ainda serão ligados a cada tela conforme forem desenvolvidos.
+A pasta `out` será criada para guardar os arquivos compilados.
