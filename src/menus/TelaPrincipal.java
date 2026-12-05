@@ -64,6 +64,15 @@ public class TelaPrincipal extends JFrame {
     private final List<Evento> eventos = new ArrayList<Evento>();
     private final DefaultListModel<Evento> modeloListaEventos = new DefaultListModel<Evento>();
     private JList<Evento> listaEventos;
+    private JLabel resumoPendentes;
+    private JLabel resumoAtrasadas;
+    private JLabel resumoProximas;
+    private JLabel resumoEventos;
+    private JLabel resumoRisco;
+    private JLabel resumoConclusao;
+    private JComboBox<String> filtroConsulta;
+    private JTextField campoConsulta;
+    private DefaultListModel<String> modeloResultadosConsulta = new DefaultListModel<String>();
     private JList<Disciplina> listaDisciplinas;
     private JList<Projeto> listaProjetos;
     private JList<Tarefa> listaTarefas;
@@ -138,6 +147,7 @@ public class TelaPrincipal extends JFrame {
         adicionarBotaoDeNavegacao(menuLateral, "disciplinas", "Disciplinas");
         adicionarBotaoDeNavegacao(menuLateral, "projetos", "Projetos e tarefas");
         adicionarBotaoDeNavegacao(menuLateral, "eventos", "Eventos");
+        adicionarBotaoDeNavegacao(menuLateral, "consultas", "Consultas");
         add(menuLateral, BorderLayout.WEST);
     }
 
@@ -188,64 +198,185 @@ public class TelaPrincipal extends JFrame {
         areaDeConteudo.add(criarTelaDisciplinas(), "disciplinas");
         areaDeConteudo.add(criarTelaProjetosTarefas(), "projetos");
         areaDeConteudo.add(criarTelaEventos(), "eventos");
+        areaDeConteudo.add(criarTelaConsultas(), "consultas");
     }
 
     private JPanel criarTelaInicial() {
-        JPanel painel = new JPanel(new BorderLayout(0, 22));
+        JPanel painel = new JPanel(new BorderLayout(0, 20));
         painel.setOpaque(false);
-
         JPanel introducao = new JPanel();
         introducao.setOpaque(false);
         introducao.setLayout(new BoxLayout(introducao, BoxLayout.Y_AXIS));
-
         JLabel saudacao = new JLabel("Bem-vinda ao SprintWise!");
         saudacao.setFont(new Font("SansSerif", Font.BOLD, 25));
         saudacao.setForeground(TEXTO);
-        saudacao.setAlignmentX(LEFT_ALIGNMENT);
-
-        JLabel descricao = new JLabel(
-                "Organize suas disciplinas, acompanhe seus projetos e não perca os prazos.");
+        JLabel descricao = new JLabel("Acompanhe suas atividades e os próximos prazos.");
         descricao.setFont(new Font("SansSerif", Font.PLAIN, 14));
         descricao.setForeground(TEXTO_SECUNDARIO);
         descricao.setBorder(new EmptyBorder(8, 0, 0, 0));
-        descricao.setAlignmentX(LEFT_ALIGNMENT);
         introducao.add(saudacao);
         introducao.add(descricao);
 
-        JPanel atalhos = new JPanel(new GridLayout(1, 3, 16, 0));
-        atalhos.setOpaque(false);
-        atalhos.add(criarCartao("Disciplinas", "Cadastre e consulte suas matérias."));
-        atalhos.add(criarCartao("Projetos e tarefas", "Acompanhe atividades e prazos."));
-        atalhos.add(criarCartao("Eventos", "Consulte provas e compromissos."));
+        JPanel indicadores = new JPanel(new GridLayout(2, 3, 12, 12));
+        indicadores.setOpaque(false);
+        resumoPendentes = new JLabel("0");
+        resumoAtrasadas = new JLabel("0");
+        resumoProximas = new JLabel("0");
+        resumoEventos = new JLabel("0");
+        resumoRisco = new JLabel("0");
+        resumoConclusao = new JLabel("0%");
+        indicadores.add(criarCartaoResumo("Tarefas pendentes", resumoPendentes));
+        indicadores.add(criarCartaoResumo("Tarefas atrasadas", resumoAtrasadas));
+        indicadores.add(criarCartaoResumo("Prazos nos próximos 7 dias", resumoProximas));
+        indicadores.add(criarCartaoResumo("Eventos nos próximos 7 dias", resumoEventos));
+        indicadores.add(criarCartaoResumo("Projetos em atenção", resumoRisco));
+        indicadores.add(criarCartaoResumo("Tarefas concluídas", resumoConclusao));
 
-        JPanel aviso = new JPanel(new BorderLayout());
-        aviso.setBackground(BRANCO);
-        aviso.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(229, 233, 240)),
-                new EmptyBorder(20, 22, 20, 22)));
-
-        JPanel textosAviso = new JPanel();
-        textosAviso.setOpaque(false);
-        textosAviso.setLayout(new BoxLayout(textosAviso, BoxLayout.Y_AXIS));
-        JLabel avisoTitulo = new JLabel("Seu espaço de organização");
-        avisoTitulo.setFont(new Font("SansSerif", Font.BOLD, 16));
-        avisoTitulo.setForeground(TEXTO);
-        JLabel avisoTexto = new JLabel(
-                "Escolha uma opção no menu lateral para navegar pelo sistema.");
-        avisoTexto.setFont(new Font("SansSerif", Font.PLAIN, 13));
-        avisoTexto.setForeground(TEXTO_SECUNDARIO);
-        avisoTexto.setBorder(new EmptyBorder(8, 0, 0, 0));
-        textosAviso.add(avisoTitulo);
-        textosAviso.add(avisoTexto);
-        aviso.add(textosAviso, BorderLayout.CENTER);
-
-        JPanel centro = new JPanel(new BorderLayout(0, 22));
-        centro.setOpaque(false);
-        centro.add(atalhos, BorderLayout.NORTH);
-        centro.add(aviso, BorderLayout.CENTER);
+        JLabel observacao = new JLabel("Os indicadores são atualizados com base nos dados cadastrados.");
+        observacao.setForeground(TEXTO_SECUNDARIO);
+        observacao.setFont(new Font("SansSerif", Font.PLAIN, 12));
         painel.add(introducao, BorderLayout.NORTH);
-        painel.add(centro, BorderLayout.CENTER);
+        painel.add(indicadores, BorderLayout.CENTER);
+        painel.add(observacao, BorderLayout.SOUTH);
+        atualizarResumo();
         return painel;
+    }
+
+    private JPanel criarCartaoResumo(String titulo, JLabel valor) {
+        JPanel cartao = new JPanel();
+        cartao.setBackground(BRANCO);
+        cartao.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(229, 233, 240)),
+                new EmptyBorder(14, 16, 14, 16)));
+        cartao.setLayout(new BoxLayout(cartao, BoxLayout.Y_AXIS));
+        JLabel nome = new JLabel(titulo);
+        nome.setFont(new Font("SansSerif", Font.PLAIN, 12));
+        nome.setForeground(TEXTO_SECUNDARIO);
+        valor.setFont(new Font("SansSerif", Font.BOLD, 25));
+        valor.setForeground(TEXTO);
+        valor.setBorder(new EmptyBorder(10, 0, 0, 0));
+        cartao.add(nome);
+        cartao.add(valor);
+        return cartao;
+    }
+
+    private void atualizarResumo() {
+        if (resumoPendentes == null) return;
+        LocalDate hoje = LocalDate.now();
+        LocalDate limite = hoje.plusDays(7);
+        int pendentes = 0, atrasadas = 0, proximas = 0, concluidas = 0;
+        int totalTarefas = 0, eventosProximos = 0, projetosEmAtencao = 0;
+
+        for (Projeto projeto : projetos) {
+            int tarefasEmAberto = 0;
+            for (Tarefa tarefa : projeto.listarTarefas()) {
+                totalTarefas++;
+                if ("Concluída".equalsIgnoreCase(tarefa.getStatus())) {
+                    concluidas++;
+                } else {
+                    tarefasEmAberto++;
+                    pendentes++;
+                    if (tarefa.getPrazoEntrega().isBefore(hoje)) atrasadas++;
+                    else if (!tarefa.getPrazoEntrega().isAfter(limite)) proximas++;
+                }
+            }
+            if (tarefasEmAberto > 0 && !projeto.getPrazoFinal().isAfter(limite)) {
+                projetosEmAtencao++;
+            }
+        }
+
+        for (Evento evento : eventos) {
+            if (!evento.getData().isBefore(hoje) && !evento.getData().isAfter(limite)) {
+                eventosProximos++;
+            }
+        }
+        int percentual = totalTarefas == 0 ? 0 : concluidas * 100 / totalTarefas;
+        resumoPendentes.setText(String.valueOf(pendentes));
+        resumoAtrasadas.setText(String.valueOf(atrasadas));
+        resumoProximas.setText(String.valueOf(proximas));
+        resumoEventos.setText(String.valueOf(eventosProximos));
+        resumoRisco.setText(String.valueOf(projetosEmAtencao));
+        resumoConclusao.setText(percentual + "%");
+    }
+
+    private JPanel criarTelaConsultas() {
+        JPanel painel = new JPanel(new BorderLayout(0, 16));
+        painel.setOpaque(false);
+        JPanel topo = new JPanel();
+        topo.setOpaque(false);
+        topo.setLayout(new BoxLayout(topo, BoxLayout.Y_AXIS));
+        JLabel titulo = new JLabel("Consultar informações");
+        titulo.setFont(new Font("SansSerif", Font.BOLD, 22));
+        titulo.setForeground(TEXTO);
+        JLabel descricao = new JLabel("Pesquise disciplinas, projetos e tarefas pelo nome.");
+        descricao.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        descricao.setForeground(TEXTO_SECUNDARIO);
+        descricao.setBorder(new EmptyBorder(6, 0, 12, 0));
+        topo.add(titulo);
+        topo.add(descricao);
+
+        JPanel controles = new JPanel(new BorderLayout(8, 0));
+        controles.setOpaque(false);
+        filtroConsulta = new JComboBox<String>(new String[] {"Tudo", "Disciplinas", "Projetos", "Tarefas"});
+        campoConsulta = new JTextField();
+        campoConsulta.setToolTipText("Digite o nome que deseja procurar");
+        JButton pesquisar = new JButton("Pesquisar");
+        pesquisar.addActionListener(acao -> realizarConsulta());
+        campoConsulta.addActionListener(acao -> realizarConsulta());
+        controles.add(filtroConsulta, BorderLayout.WEST);
+        controles.add(campoConsulta, BorderLayout.CENTER);
+        controles.add(pesquisar, BorderLayout.EAST);
+        topo.add(controles);
+
+        JList<String> resultados = new JList<String>(modeloResultadosConsulta);
+        resultados.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        resultados.setFixedCellHeight(42);
+        JScrollPane rolagem = new JScrollPane(resultados);
+        rolagem.setBorder(BorderFactory.createLineBorder(new Color(229, 233, 240)));
+        rolagem.getViewport().setBackground(BRANCO);
+        painel.add(topo, BorderLayout.NORTH);
+        painel.add(rolagem, BorderLayout.CENTER);
+        realizarConsulta();
+        return painel;
+    }
+
+    private void realizarConsulta() {
+        if (filtroConsulta == null || campoConsulta == null) return;
+        modeloResultadosConsulta.clear();
+        String termo = campoConsulta.getText().trim().toLowerCase();
+        String tipo = (String) filtroConsulta.getSelectedItem();
+
+        if ("Tudo".equals(tipo) || "Disciplinas".equals(tipo)) {
+            for (Disciplina disciplina : disciplinas) {
+                if (termo.isEmpty() || disciplina.getNome().toLowerCase().contains(termo)
+                        || disciplina.getCodigo().toLowerCase().contains(termo)) {
+                    modeloResultadosConsulta.addElement("Disciplina: " + disciplina.getNome()
+                            + " | Código: " + disciplina.getCodigo());
+                }
+            }
+        }
+        if ("Tudo".equals(tipo) || "Projetos".equals(tipo)) {
+            for (Projeto projeto : projetos) {
+                if (termo.isEmpty() || projeto.getTitulo().toLowerCase().contains(termo)) {
+                    modeloResultadosConsulta.addElement("Projeto: " + projeto.getTitulo()
+                            + " | Disciplina: " + projeto.getDisciplina().getNome());
+                }
+            }
+        }
+        if ("Tudo".equals(tipo) || "Tarefas".equals(tipo)) {
+            for (Projeto projeto : projetos) {
+                for (Tarefa tarefa : projeto.listarTarefas()) {
+                    if (termo.isEmpty() || tarefa.getTitulo().toLowerCase().contains(termo)) {
+                        modeloResultadosConsulta.addElement("Tarefa: " + tarefa.getTitulo()
+                                + " | Projeto: " + projeto.getTitulo()
+                                + " | Status: " + tarefa.getStatus());
+                    }
+                }
+            }
+        }
+        if (modeloResultadosConsulta.isEmpty()) {
+            modeloResultadosConsulta.addElement("Nenhum resultado encontrado.");
+        }
     }
 
     private JPanel criarCartao(String titulo, String descricao) {
@@ -981,6 +1112,7 @@ public class TelaPrincipal extends JFrame {
     private void mostrarPagina(String chave) {
         gerenciadorDeTelas.show(areaDeConteudo, chave);
         atualizarNavegacao(chave);
+        if ("inicio".equals(chave)) atualizarResumo();
     }
 
     private void atualizarNavegacao(String chave) {
@@ -994,6 +1126,8 @@ public class TelaPrincipal extends JFrame {
             titulo = "Projetos e tarefas";
         } else if ("eventos".equals(chave)) {
             titulo = "Eventos";
+        } else if ("consultas".equals(chave)) {
+            titulo = "Consultas";
         } else {
             titulo = "SprintWise";
         }
