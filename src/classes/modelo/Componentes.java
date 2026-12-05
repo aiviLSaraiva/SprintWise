@@ -29,9 +29,9 @@ public abstract class Componentes {
         this.atividades.add(atividade);
     }
     public void removerAtividade(Atividade atividade)
-            throws AtividadeNaoEncontrada {
+            throws AtividadeNaoEncontradaException {
         if (!atividades.remove(atividade)) {
-            throw new AtividadeNaoEncontrada(
+            throw new AtividadeNaoEncontradaException(
                     "A atividade não foi encontrada.");
         }
     }
