@@ -28,6 +28,24 @@ public class Tarefa extends Atividade {
     }
     public Disciplina getDisciplina() {return disciplina;}
     public Projeto getProjeto() {return projeto;}
+    public void setPrazoEntrega(LocalDate prazoEntrega) {
+        this.prazoEntrega = prazoEntrega;
+    }
 
+    public void setPrioridade(String prioridade) {
+        this.prioridade = prioridade;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public void setDisciplina(Disciplina disciplina) {
+        this.disciplina = disciplina;
+    }
+
+    public void setProjeto(Projeto projeto) {
+        this.projeto = projeto;
+    }
 
 }
