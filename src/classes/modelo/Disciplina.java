@@ -8,7 +8,7 @@ import java.util.ArrayList;
         private String codigo;
 
         public Disciplina(String nome, String professor, String codigo){
-            super(nome, atividades);
+            super(nome);
             this.professor = professor;
             this.codigo = codigo;
         }
