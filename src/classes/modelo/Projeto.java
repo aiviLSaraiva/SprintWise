@@ -14,7 +14,7 @@ public class Projeto extends Atividade {
 
     public Projeto(String titulo, String descricao,
                    LocalDate prazoFinal, LocalDate dataCriacao,
-                   Componentes componente) {
+                   Componente componente) {
 
         super(titulo, descricao);
 
