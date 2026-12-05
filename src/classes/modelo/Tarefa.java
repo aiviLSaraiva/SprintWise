@@ -9,31 +9,37 @@ public class Tarefa extends Atividade {
     private String status;
     private Projeto projeto;
 
-    public Tarefa(String titulo, String descricao, LocalDate prazo,
-                  String prioridade, String status,
-                  Componente componente, Projeto projeto) {
+    public Tarefa(String titulo, String descricao,
+                  LocalDate prazoEntrega, String prioridade,
+                  String status, Projeto projeto, Componente componente) {
 
-        super(titulo, descricao, componente);
+        super(titulo, descricao,
+              projeto != null ? projeto.getComponente() : componente);
 
-        this.prazoEntrega = prazo;
+        if (projeto == null && componente == null) {
+            throw new IllegalArgumentException(
+                "A tarefa deve pertencer a um componente ou projeto.");
+        }
+
+        this.prazoEntrega = prazoEntrega;
         this.prioridade = prioridade;
         this.status = status;
         this.projeto = projeto;
     }
 
     public LocalDate getPrazoEntrega() {
-        return prazoEntrega;
+        return this.prazoEntrega;
     }
 
     public String getPrioridade() {
-        return prioridade;
+        return this.prioridade;
     }
 
     public String getStatus() {
-        return status;
+        return this.status;
     }
 
     public Projeto getProjeto() {
-        return projeto;
+        return this.projeto;
     }
 }
