@@ -1,8 +1,8 @@
 package modelo;
 
 public abstract class Atividade {
-    String titulo;
-    String descricao;
+    private String titulo;
+    private String descricao;
 
     public Atividade(String titulo, String descricao){
         this.titulo = titulo;
