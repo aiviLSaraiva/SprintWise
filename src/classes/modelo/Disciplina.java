@@ -3,7 +3,7 @@ package modelo;
 import java.util.List;
 import java.util.ArrayList;
 
-    public class Disciplina extends Componentes {
+    public class Disciplina extends Componente {
         private String professor;
         private String codigo;
 
