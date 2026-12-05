@@ -27,10 +27,12 @@ public class Projeto extends Atividade {
     public void setDisciplina(Disciplina disciplina) { this.disciplina = disciplina; }
 
     public void adicionarTarefa(Tarefa tarefa){
-        this.tarefas.add(tarefa);
+        if (tarefa != null && !tarefas.contains(tarefa)) {
+            tarefas.add(tarefa);
+        }
     }
     public void removerTarefa(Tarefa tarefa){
-        this.tarefas.remove(tarefa);
+        tarefas.remove(tarefa);
     }
     public List<Tarefa> listarTarefas(){
         return Collections.unmodifiableList(tarefas);
