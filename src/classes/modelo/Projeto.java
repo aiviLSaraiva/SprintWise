@@ -68,9 +68,10 @@ public class Projeto extends Atividade {
                 "A tarefa não pode ser nula.");
         }
 
-        if (this.tarefas.contains(tarefa)) {
-            throw new TarefaDuplicadaException(
-                "Esta tarefa já está cadastrada no projeto.");
+        for (Tarefa existente : tarefas) {
+            if (existente.getTitulo().equalsIgnoreCase(tarefa.getTitulo())) {
+                throw new TarefaDuplicadaException("Já existe uma tarefa com esse título no projeto.");
+            }
         }
 
         if (tarefa.getPrazoEntrega().isAfter(this.prazoFinal)) {
