@@ -27,7 +27,7 @@ Uma branch é uma área separada para fazer alterações sem mexer diretamente n
 4. Faça as alterações no texto ou código.
 5. Confira se não apagou sem querer outra parte do arquivo.
 
-Se precisar criar um arquivo, entre na pasta onde ele deve ficar e use **Add file → Create new file**. Digite o caminho e o nome, por exemplo: `src/classes/Disciplina.java`.
+Se precisar criar um arquivo, entre na pasta onde ele deve ficar e use **Add file → Create new file**. Digite o caminho e o nome, por exemplo: `src/modelo/Disciplina.java`.
 
 ## 4. Salvar a alteração (commit)
 
