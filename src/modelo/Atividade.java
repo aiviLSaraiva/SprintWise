@@ -14,4 +14,12 @@ public abstract class Atividade {
     public String getDescricao() {
         return descricao;
     }
+    public void setTitulo(String titulo) {
+        this.titulo = titulo;
+    }
+
+    public void setDescricao(String descricao) {
+        this.descricao = descricao;
+    }
+
 }
