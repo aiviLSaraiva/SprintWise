@@ -6,6 +6,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
@@ -37,6 +38,8 @@ import modelo.Disciplina;
 import modelo.Evento;
 import modelo.Projeto;
 import modelo.Tarefa;
+import persistencia.DadosProjeto;
+import persistencia.GerenciadorArquivos;
 
 /**
  * Janela principal do SprintWise e ponto de entrada da interface Swing.
@@ -69,10 +72,38 @@ public class TelaPrincipal extends JFrame {
     public TelaPrincipal() {
         super("SprintWise | Organizador Acadêmico");
         configurarJanela();
+        carregarDados();
         montarNavegacao();
         montarAreaPrincipal();
         registrarTelas();
         atualizarNavegacao("inicio");
+    }
+
+
+    private void carregarDados() {
+        try {
+            DadosProjeto dados = GerenciadorArquivos.carregar();
+            if (dados != null) {
+                disciplinas.addAll(dados.getDisciplinas());
+                projetos.addAll(dados.getProjetos());
+                eventos.addAll(dados.getEventos());
+            }
+        } catch (IOException | ClassNotFoundException erro) {
+            JOptionPane.showMessageDialog(this,
+                    "Não foi possível carregar os dados salvos. O programa será aberto sem esses dados.",
+                    "Erro ao carregar", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void salvarDados() {
+        DadosProjeto dados = new DadosProjeto(disciplinas, projetos, eventos);
+        try {
+            GerenciadorArquivos.salvar(dados);
+        } catch (IOException erro) {
+            JOptionPane.showMessageDialog(this,
+                    "Não foi possível salvar os dados. Confira a pasta do projeto e tente novamente.",
+                    "Erro ao salvar", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     private void configurarJanela() {
@@ -356,6 +387,7 @@ public class TelaPrincipal extends JFrame {
                 disciplina.setCodigo(codigo);
             }
             atualizarListaDisciplinas();
+            salvarDados();
         }
     }
 
@@ -382,6 +414,7 @@ public class TelaPrincipal extends JFrame {
         if (resposta == JOptionPane.YES_OPTION) {
             disciplinas.remove(selecionada);
             atualizarListaDisciplinas();
+            salvarDados();
         }
     }
 
@@ -583,6 +616,7 @@ public class TelaPrincipal extends JFrame {
                     projeto.setPrazoFinal(dataFinal);
                 }
                 atualizarListaProjetos();
+                salvarDados();
             } catch (DateTimeParseException erro) {
                 JOptionPane.showMessageDialog(this,
                         "Digite a data no formato AAAA-MM-DD. Exemplo: 2026-12-20.",
@@ -617,6 +651,7 @@ public class TelaPrincipal extends JFrame {
             selecionado.getDisciplina().removerAtividade(selecionado);
             projetos.remove(selecionado);
             atualizarListaProjetos();
+            salvarDados();
         }
     }
 
@@ -684,6 +719,7 @@ public class TelaPrincipal extends JFrame {
                     tarefa.setStatus((String) campoStatus.getSelectedItem());
                 }
                 atualizarListaTarefas();
+                salvarDados();
             } catch (DateTimeParseException erro) {
                 JOptionPane.showMessageDialog(this,
                         "Digite a data no formato AAAA-MM-DD. Exemplo: 2026-12-20.",
@@ -716,6 +752,7 @@ public class TelaPrincipal extends JFrame {
             projeto.removerTarefa(tarefa);
             projeto.getDisciplina().removerAtividade(tarefa);
             atualizarListaTarefas();
+            salvarDados();
         }
     }
 
@@ -868,6 +905,7 @@ public class TelaPrincipal extends JFrame {
                     evento.setHora(horaEvento);
                 }
                 atualizarListaEventos();
+                salvarDados();
             } catch (DateTimeParseException erro) {
                 JOptionPane.showMessageDialog(this,
                         "Confira a data (AAAA-MM-DD) e o horário (HH:MM).",
@@ -900,6 +938,7 @@ public class TelaPrincipal extends JFrame {
             }
             eventos.remove(selecionado);
             atualizarListaEventos();
+            salvarDados();
         }
     }
 
