@@ -4,7 +4,8 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.Collections;
 
-public class Disciplina {
+public class Disciplina implements java.io.Serializable {
+    private static final long serialVersionUID = 1L;
     private String nome;
     private String professor;
     private String codigo;
