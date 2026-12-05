@@ -1,10 +1,10 @@
 # Código-fonte
 
-Nesta pasta ficam os códigos Java do SprintWise, separados pelo papel que desempenham no sistema.
+Os arquivos Java do SprintWise ficam nesta pasta.
 
-- `classes`: estruturas que representam os dados.
-- `servicos`: regras e operações.
-- `menus`: interação pelo terminal.
+- `modelo`: classes que representam os dados do sistema.
+- `menus`: telas e janelas feitas com Java Swing.
+- `servicos`: operações usadas pelas telas.
 - `persistencia`: leitura e gravação dos dados.
 
-Antes de criar um arquivo, confira a explicação da pasta correspondente.
+Cada parte fica separada para facilitar a organização do código.
