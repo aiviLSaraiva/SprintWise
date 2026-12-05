@@ -9,23 +9,17 @@ public class Projeto extends Atividade {
 
     private LocalDate prazoFinal;
     private LocalDate dataCriacao;
-    private Componentes componente;
     private List<Tarefa> tarefas;
 
     public Projeto(String titulo, String descricao,
                    LocalDate prazoFinal, LocalDate dataCriacao,
                    Componente componente) {
 
-        super(titulo, descricao);
+        super(titulo, descricao, componente);
 
         this.prazoFinal = prazoFinal;
         this.dataCriacao = dataCriacao;
-        this.componente = componente;
         this.tarefas = new ArrayList<>();
-    }
-
-    public Componentes getComponente() {
-        return this.componente;
     }
 
     public LocalDate getPrazoFinal() {
