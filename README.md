@@ -33,7 +33,7 @@ O programa ainda está em desenvolvimento. Algumas partes já começaram e outra
 É necessário ter o Java (JDK) instalado. Na pasta principal, abra o terminal e execute:
 
 ```bash
-javac -d out src/modelo/*.java src/menus/*.java
+javac -d out src/modelo/*.java src/persistencia/*.java src/menus/*.java
 java -cp out menus.TelaPrincipal
 ```
 
