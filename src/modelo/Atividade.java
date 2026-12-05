@@ -1,6 +1,7 @@
 package modelo;
 
-public abstract class Atividade {
+public abstract class Atividade implements java.io.Serializable {
+    private static final long serialVersionUID = 1L;
     private String titulo;
     private String descricao;
 
