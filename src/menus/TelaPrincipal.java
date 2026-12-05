@@ -7,6 +7,7 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -33,6 +34,7 @@ import javax.swing.UIManager;
 import javax.swing.border.EmptyBorder;
 
 import modelo.Disciplina;
+import modelo.Evento;
 import modelo.Projeto;
 import modelo.Tarefa;
 
@@ -56,6 +58,9 @@ public class TelaPrincipal extends JFrame {
     private final List<Projeto> projetos = new ArrayList<Projeto>();
     private final DefaultListModel<Projeto> modeloListaProjetos = new DefaultListModel<Projeto>();
     private final DefaultListModel<Tarefa> modeloListaTarefas = new DefaultListModel<Tarefa>();
+    private final List<Evento> eventos = new ArrayList<Evento>();
+    private final DefaultListModel<Evento> modeloListaEventos = new DefaultListModel<Evento>();
+    private JList<Evento> listaEventos;
     private JList<Disciplina> listaDisciplinas;
     private JList<Projeto> listaProjetos;
     private JList<Tarefa> listaTarefas;
@@ -151,8 +156,7 @@ public class TelaPrincipal extends JFrame {
         areaDeConteudo.add(criarTelaInicial(), "inicio");
         areaDeConteudo.add(criarTelaDisciplinas(), "disciplinas");
         areaDeConteudo.add(criarTelaProjetosTarefas(), "projetos");
-        areaDeConteudo.add(criarTelaDeModulo("Eventos",
-                "A área de cadastro e consulta dos eventos acadêmicos será implementada depois."), "eventos");
+        areaDeConteudo.add(criarTelaEventos(), "eventos");
     }
 
     private JPanel criarTelaInicial() {
@@ -733,6 +737,176 @@ public class TelaPrincipal extends JFrame {
             for (Tarefa tarefa : projeto.listarTarefas()) {
                 modeloListaTarefas.addElement(tarefa);
             }
+        }
+    }
+
+
+    private JPanel criarTelaEventos() {
+        JPanel painel = new JPanel(new BorderLayout(0, 18));
+        painel.setOpaque(false);
+        JPanel topo = new JPanel(new BorderLayout());
+        topo.setOpaque(false);
+        JPanel textos = new JPanel();
+        textos.setOpaque(false);
+        textos.setLayout(new BoxLayout(textos, BoxLayout.Y_AXIS));
+
+        JLabel titulo = new JLabel("Eventos acadêmicos");
+        titulo.setFont(new Font("SansSerif", Font.BOLD, 22));
+        titulo.setForeground(TEXTO);
+        JLabel descricao = new JLabel("Registre provas e outros compromissos da faculdade.");
+        descricao.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        descricao.setForeground(TEXTO_SECUNDARIO);
+        descricao.setBorder(new EmptyBorder(6, 0, 0, 0));
+        textos.add(titulo);
+        textos.add(descricao);
+
+        JButton adicionar = new JButton("Adicionar evento");
+        adicionar.setBackground(AZUL_ATIVO);
+        adicionar.setForeground(BRANCO);
+        adicionar.setFocusPainted(false);
+        adicionar.addActionListener(acao -> abrirFormularioEvento(null));
+        topo.add(textos, BorderLayout.WEST);
+        topo.add(adicionar, BorderLayout.EAST);
+
+        listaEventos = new JList<Evento>(modeloListaEventos);
+        listaEventos.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        listaEventos.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        listaEventos.setFixedCellHeight(62);
+        listaEventos.setCellRenderer((lista, evento, indice, selecionado, foco) -> {
+            JPanel item = new JPanel(new BorderLayout());
+            item.setBackground(selecionado ? new Color(225, 234, 250) : BRANCO);
+            item.setBorder(new EmptyBorder(8, 14, 8, 14));
+            JLabel nome = new JLabel(evento.getTitulo());
+            nome.setFont(new Font("SansSerif", Font.BOLD, 14));
+            nome.setForeground(TEXTO);
+            String horario = evento.getHora() == null ? "Sem horário" : evento.getHora().toString();
+            String disciplina = evento.getDisciplina() == null
+                    ? "Sem disciplina" : evento.getDisciplina().getNome();
+            JLabel detalhes = new JLabel("Data: " + evento.getData()
+                    + " | Horário: " + horario + " | " + disciplina);
+            detalhes.setFont(new Font("SansSerif", Font.PLAIN, 12));
+            detalhes.setForeground(TEXTO_SECUNDARIO);
+            item.add(nome, BorderLayout.NORTH);
+            item.add(detalhes, BorderLayout.SOUTH);
+            return item;
+        });
+
+        JScrollPane rolagem = new JScrollPane(listaEventos);
+        rolagem.setBorder(BorderFactory.createLineBorder(new Color(229, 233, 240)));
+        rolagem.getViewport().setBackground(BRANCO);
+        JButton editar = new JButton("Editar");
+        JButton excluir = new JButton("Excluir");
+        editar.addActionListener(acao -> editarEventoSelecionado());
+        excluir.addActionListener(acao -> removerEventoSelecionado());
+        JPanel botoes = new JPanel(new GridLayout(1, 2, 10, 0));
+        botoes.setOpaque(false);
+        botoes.add(editar);
+        botoes.add(excluir);
+        JPanel acoes = new JPanel(new BorderLayout());
+        acoes.setOpaque(false);
+        acoes.add(botoes, BorderLayout.EAST);
+        painel.add(topo, BorderLayout.NORTH);
+        painel.add(rolagem, BorderLayout.CENTER);
+        painel.add(acoes, BorderLayout.SOUTH);
+        atualizarListaEventos();
+        return painel;
+    }
+
+    private void abrirFormularioEvento(Evento evento) {
+        JTextField campoTitulo = new JTextField(evento == null ? "" : evento.getTitulo(), 20);
+        JTextField campoDescricao = new JTextField(evento == null ? "" : evento.getDescricao(), 20);
+        JTextField campoData = new JTextField(evento == null ? "" : evento.getData().toString(), 20);
+        JTextField campoHora = new JTextField(
+                evento == null || evento.getHora() == null ? "" : evento.getHora().toString(), 20);
+        JComboBox<Disciplina> campoDisciplina = new JComboBox<Disciplina>(
+                disciplinas.toArray(new Disciplina[disciplinas.size()]));
+        if (evento != null) {
+            campoDisciplina.setSelectedItem(evento.getDisciplina());
+            campoDisciplina.setEnabled(false);
+        }
+
+        JPanel formulario = new JPanel(new GridLayout(0, 2, 8, 10));
+        formulario.add(new JLabel("Título:"));
+        formulario.add(campoTitulo);
+        formulario.add(new JLabel("Descrição:"));
+        formulario.add(campoDescricao);
+        formulario.add(new JLabel("Data (AAAA-MM-DD):"));
+        formulario.add(campoData);
+        formulario.add(new JLabel("Horário (HH:MM, opcional):"));
+        formulario.add(campoHora);
+        formulario.add(new JLabel("Disciplina (opcional):"));
+        formulario.add(campoDisciplina);
+
+        int resposta = JOptionPane.showConfirmDialog(this, formulario,
+                evento == null ? "Novo evento" : "Editar evento",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (resposta == JOptionPane.OK_OPTION) {
+            String titulo = campoTitulo.getText().trim();
+            String descricao = campoDescricao.getText().trim();
+            String data = campoData.getText().trim();
+            String hora = campoHora.getText().trim();
+            if (titulo.isEmpty() || descricao.isEmpty() || data.isEmpty()) {
+                JOptionPane.showMessageDialog(this,
+                        "Preencha o título, a descrição e a data do evento.",
+                        "Campos obrigatórios", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            try {
+                LocalDate dataEvento = LocalDate.parse(data);
+                LocalTime horaEvento = hora.isEmpty() ? null : LocalTime.parse(hora);
+                if (evento == null) {
+                    Disciplina disciplina = (Disciplina) campoDisciplina.getSelectedItem();
+                    Evento novoEvento = new Evento(titulo, descricao, dataEvento, horaEvento, disciplina);
+                    eventos.add(novoEvento);
+                    if (disciplina != null) {
+                        disciplina.adicionarAtividade(novoEvento);
+                    }
+                } else {
+                    evento.setTitulo(titulo);
+                    evento.setDescricao(descricao);
+                    evento.setData(dataEvento);
+                    evento.setHora(horaEvento);
+                }
+                atualizarListaEventos();
+            } catch (DateTimeParseException erro) {
+                JOptionPane.showMessageDialog(this,
+                        "Confira a data (AAAA-MM-DD) e o horário (HH:MM).",
+                        "Data ou horário inválido", JOptionPane.WARNING_MESSAGE);
+            }
+        }
+    }
+
+    private void editarEventoSelecionado() {
+        Evento selecionado = listaEventos.getSelectedValue();
+        if (selecionado == null) {
+            JOptionPane.showMessageDialog(this, "Selecione um evento para editar.");
+            return;
+        }
+        abrirFormularioEvento(selecionado);
+    }
+
+    private void removerEventoSelecionado() {
+        Evento selecionado = listaEventos.getSelectedValue();
+        if (selecionado == null) {
+            JOptionPane.showMessageDialog(this, "Selecione um evento para excluir.");
+            return;
+        }
+        int resposta = JOptionPane.showConfirmDialog(this,
+                "Deseja realmente excluir o evento " + selecionado.getTitulo() + "?",
+                "Confirmar exclusão", JOptionPane.YES_NO_OPTION);
+        if (resposta == JOptionPane.YES_OPTION) {
+            if (selecionado.getDisciplina() != null) {
+                selecionado.getDisciplina().removerAtividade(selecionado);
+            }
+            eventos.remove(selecionado);
+            atualizarListaEventos();
+        }
+    }
+
+    private void atualizarListaEventos() {
+        modeloListaEventos.clear();
+        for (Evento evento : eventos) {
+            modeloListaEventos.addElement(evento);
         }
     }
 
