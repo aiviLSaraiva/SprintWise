@@ -26,6 +26,12 @@ public abstract class Componente {
         if (atividade == null) {
             throw new IllegalArgumentException("A atividade não pode ser nula.");
         }
+        for (Atividade existente : atividades) {
+            if (existente.getTitulo().equalsIgnoreCase(atividade.getTitulo())) {
+                throw new AtividadeDuplicadaException(
+                "Já existe uma atividade com esse título neste componente.");
+            }
+        }
         this.atividades.add(atividade);
     }
     public void removerAtividade(Atividade atividade)
@@ -35,13 +41,15 @@ public abstract class Componente {
                     "A atividade não foi encontrada.");
         }
     }
-    public List<Atividade> buscarAtividade(String titulo) {
-        List<Atividade> encontradas = new ArrayList<>();
-        for (Atividade atividade : atividades) {
-            if (atividade.getTitulo().equalsIgnoreCase(titulo)) {
-                encontradas.add(atividade);
-            }
+    public Atividade buscarAtividade(String titulo)
+        throws AtividadeNaoEncontradaException {
+
+    for (Atividade atividade : atividades) {
+        if (atividade.getTitulo().equalsIgnoreCase(titulo)) {
+            return atividade;
         }
-        return encontradas;
     }
+    throw new AtividadeNaoEncontradaException(
+        "A atividade não foi encontrada.");
+}
 }
