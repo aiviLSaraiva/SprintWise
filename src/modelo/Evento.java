@@ -25,8 +25,5 @@ public class Evento extends Atividade {
         this.hora = hora;
     }
 
-    public void setDisciplina(Disciplina disciplina) {
-        this.disciplina = disciplina;
-    }
 
 }
