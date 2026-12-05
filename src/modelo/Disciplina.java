@@ -26,7 +26,9 @@ public class Disciplina {
     public String getCodigo() {
         return codigo;
     }
-    public List<Atividade> getAtividades(){return this.atividades;}
+    public List<Atividade> getAtividades(){
+        return Collections.unmodifiableList(atividades);
+    }
 
     public void setNome(String nome) {
         this.nome = nome;}
