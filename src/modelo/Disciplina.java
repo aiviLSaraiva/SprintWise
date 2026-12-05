@@ -42,7 +42,9 @@ public class Disciplina {
     }
 
     public void adicionarAtividade(Atividade atividade){
-        this.atividades.add(atividade);
+        if (atividade != null && !atividades.contains(atividade)) {
+            atividades.add(atividade);
+        }
     }
     public void removerAtividade(Atividade atividade){
         this.atividades.remove(atividade);
