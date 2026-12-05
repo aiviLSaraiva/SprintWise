@@ -1,6 +1,6 @@
 package modelo;
 
-public class Extracurricular extends Componentes{
+public class Extracurricular extends Componente{
     private String descricao;
 
     public Extracurricular(String nome, String descricao){
