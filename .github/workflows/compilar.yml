@@ -1,0 +1,23 @@
+name: Compilar projeto
+
+on:
+  push:
+    branches:
+      - livia
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Compilar arquivos Java
+        run: javac -d out $(find src -name "*.java")
