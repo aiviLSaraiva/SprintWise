@@ -40,9 +40,6 @@ public class Tarefa extends Atividade {
         this.status = status;
     }
 
-    public void setDisciplina(Disciplina disciplina) {
-        this.disciplina = disciplina;
-    }
 
     public void setProjeto(Projeto projeto) {
         this.projeto = projeto;
