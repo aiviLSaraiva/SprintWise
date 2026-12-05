@@ -3,6 +3,7 @@ package modelo;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Collections;
 
 public class Projeto extends Atividade {
     private LocalDate prazoFinal;
@@ -28,6 +29,6 @@ public class Projeto extends Atividade {
         this.tarefas.remove(tarefa);
     }
     public List<Tarefa> listarTarefas(){
-        return this.tarefas;
+        return Collections.unmodifiableList(tarefas);
     }
 }
