@@ -6,6 +6,8 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -16,6 +18,7 @@ import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JList;
@@ -30,6 +33,8 @@ import javax.swing.UIManager;
 import javax.swing.border.EmptyBorder;
 
 import modelo.Disciplina;
+import modelo.Projeto;
+import modelo.Tarefa;
 
 /**
  * Janela principal do SprintWise e ponto de entrada da interface Swing.
@@ -48,7 +53,12 @@ public class TelaPrincipal extends JFrame {
     private final Map<String, JButton> botoesDeNavegacao = new LinkedHashMap<String, JButton>();
     private final List<Disciplina> disciplinas = new ArrayList<Disciplina>();
     private final DefaultListModel<Disciplina> modeloListaDisciplinas = new DefaultListModel<Disciplina>();
+    private final List<Projeto> projetos = new ArrayList<Projeto>();
+    private final DefaultListModel<Projeto> modeloListaProjetos = new DefaultListModel<Projeto>();
+    private final DefaultListModel<Tarefa> modeloListaTarefas = new DefaultListModel<Tarefa>();
     private JList<Disciplina> listaDisciplinas;
+    private JList<Projeto> listaProjetos;
+    private JList<Tarefa> listaTarefas;
     private String paginaAtual = "inicio";
 
     public TelaPrincipal() {
@@ -140,8 +150,7 @@ public class TelaPrincipal extends JFrame {
     private void registrarTelas() {
         areaDeConteudo.add(criarTelaInicial(), "inicio");
         areaDeConteudo.add(criarTelaDisciplinas(), "disciplinas");
-        areaDeConteudo.add(criarTelaDeModulo("Projetos e tarefas",
-                "A área de organização dos projetos e tarefas será implementada na próxima etapa."), "projetos");
+        areaDeConteudo.add(criarTelaProjetosTarefas(), "projetos");
         areaDeConteudo.add(criarTelaDeModulo("Eventos",
                 "A área de cadastro e consulta dos eventos acadêmicos será implementada depois."), "eventos");
     }
@@ -379,6 +388,351 @@ public class TelaPrincipal extends JFrame {
         modeloListaDisciplinas.clear();
         for (Disciplina disciplina : disciplinas) {
             modeloListaDisciplinas.addElement(disciplina);
+        }
+    }
+
+
+    private JPanel criarTelaProjetosTarefas() {
+        JPanel painel = new JPanel(new BorderLayout(0, 16));
+        painel.setOpaque(false);
+
+        JPanel topo = new JPanel(new BorderLayout());
+        topo.setOpaque(false);
+        JPanel textos = new JPanel();
+        textos.setOpaque(false);
+        textos.setLayout(new BoxLayout(textos, BoxLayout.Y_AXIS));
+
+        JLabel titulo = new JLabel("Projetos e tarefas");
+        titulo.setFont(new Font("SansSerif", Font.BOLD, 22));
+        titulo.setForeground(TEXTO);
+        JLabel descricao = new JLabel("Organize os projetos, suas tarefas e os prazos.");
+        descricao.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        descricao.setForeground(TEXTO_SECUNDARIO);
+        descricao.setBorder(new EmptyBorder(6, 0, 0, 0));
+        textos.add(titulo);
+        textos.add(descricao);
+
+        JButton adicionarProjeto = new JButton("Adicionar projeto");
+        adicionarProjeto.setBackground(AZUL_ATIVO);
+        adicionarProjeto.setForeground(BRANCO);
+        adicionarProjeto.setFocusPainted(false);
+        adicionarProjeto.addActionListener(evento -> abrirFormularioProjeto(null));
+        topo.add(textos, BorderLayout.WEST);
+        topo.add(adicionarProjeto, BorderLayout.EAST);
+
+        listaProjetos = new JList<Projeto>(modeloListaProjetos);
+        listaProjetos.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        listaProjetos.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        listaProjetos.setCellRenderer((lista, projeto, indice, selecionado, foco) -> {
+            JPanel item = new JPanel(new BorderLayout());
+            item.setBackground(selecionado ? new Color(225, 234, 250) : BRANCO);
+            item.setBorder(new EmptyBorder(8, 12, 8, 12));
+            JLabel nome = new JLabel(projeto.getTitulo());
+            nome.setFont(new Font("SansSerif", Font.BOLD, 13));
+            nome.setForeground(TEXTO);
+            JLabel detalhes = new JLabel("Prazo: " + projeto.getPrazoFinal()
+                    + " | " + projeto.getDisciplina().getNome());
+            detalhes.setFont(new Font("SansSerif", Font.PLAIN, 11));
+            detalhes.setForeground(TEXTO_SECUNDARIO);
+            item.add(nome, BorderLayout.NORTH);
+            item.add(detalhes, BorderLayout.SOUTH);
+            return item;
+        });
+        listaProjetos.addListSelectionListener(evento -> {
+            if (!evento.getValueIsAdjusting()) {
+                atualizarListaTarefas();
+            }
+        });
+
+        listaTarefas = new JList<Tarefa>(modeloListaTarefas);
+        listaTarefas.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        listaTarefas.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        listaTarefas.setCellRenderer((lista, tarefa, indice, selecionado, foco) -> {
+            JPanel item = new JPanel(new BorderLayout());
+            item.setBackground(selecionado ? new Color(225, 234, 250) : BRANCO);
+            item.setBorder(new EmptyBorder(7, 12, 7, 12));
+            JLabel nome = new JLabel(tarefa.getTitulo());
+            nome.setFont(new Font("SansSerif", Font.BOLD, 12));
+            nome.setForeground(TEXTO);
+            JLabel detalhes = new JLabel("Prazo: " + tarefa.getPrazoEntrega()
+                    + " | Prioridade: " + tarefa.getPrioridade()
+                    + " | Status: " + tarefa.getStatus());
+            detalhes.setFont(new Font("SansSerif", Font.PLAIN, 11));
+            detalhes.setForeground(TEXTO_SECUNDARIO);
+            item.add(nome, BorderLayout.NORTH);
+            item.add(detalhes, BorderLayout.SOUTH);
+            return item;
+        });
+
+        JPanel painelProjetos = new JPanel(new BorderLayout(0, 8));
+        painelProjetos.setBackground(BRANCO);
+        painelProjetos.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(229, 233, 240)),
+                new EmptyBorder(12, 12, 12, 12)));
+        JLabel rotuloProjetos = new JLabel("Projetos");
+        rotuloProjetos.setFont(new Font("SansSerif", Font.BOLD, 15));
+        painelProjetos.add(rotuloProjetos, BorderLayout.NORTH);
+        painelProjetos.add(new JScrollPane(listaProjetos), BorderLayout.CENTER);
+
+        JButton editarProjeto = new JButton("Editar");
+        JButton excluirProjeto = new JButton("Excluir");
+        editarProjeto.addActionListener(evento -> editarProjetoSelecionado());
+        excluirProjeto.addActionListener(evento -> removerProjetoSelecionado());
+        JPanel botoesProjeto = new JPanel(new GridLayout(1, 2, 8, 0));
+        botoesProjeto.setOpaque(false);
+        botoesProjeto.add(editarProjeto);
+        botoesProjeto.add(excluirProjeto);
+        painelProjetos.add(botoesProjeto, BorderLayout.SOUTH);
+
+        JPanel painelTarefas = new JPanel(new BorderLayout(0, 8));
+        painelTarefas.setBackground(BRANCO);
+        painelTarefas.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(229, 233, 240)),
+                new EmptyBorder(12, 12, 12, 12)));
+        JPanel cabecalhoTarefas = new JPanel(new BorderLayout());
+        cabecalhoTarefas.setOpaque(false);
+        JLabel rotuloTarefas = new JLabel("Tarefas do projeto selecionado");
+        rotuloTarefas.setFont(new Font("SansSerif", Font.BOLD, 15));
+        JButton adicionarTarefa = new JButton("Adicionar tarefa");
+        adicionarTarefa.addActionListener(evento -> abrirFormularioTarefa(null));
+        cabecalhoTarefas.add(rotuloTarefas, BorderLayout.WEST);
+        cabecalhoTarefas.add(adicionarTarefa, BorderLayout.EAST);
+        painelTarefas.add(cabecalhoTarefas, BorderLayout.NORTH);
+        painelTarefas.add(new JScrollPane(listaTarefas), BorderLayout.CENTER);
+
+        JButton editarTarefa = new JButton("Editar");
+        JButton excluirTarefa = new JButton("Excluir");
+        editarTarefa.addActionListener(evento -> editarTarefaSelecionada());
+        excluirTarefa.addActionListener(evento -> removerTarefaSelecionada());
+        JPanel botoesTarefa = new JPanel(new GridLayout(1, 2, 8, 0));
+        botoesTarefa.setOpaque(false);
+        botoesTarefa.add(editarTarefa);
+        botoesTarefa.add(excluirTarefa);
+        painelTarefas.add(botoesTarefa, BorderLayout.SOUTH);
+
+        JPanel colunas = new JPanel(new GridLayout(1, 2, 14, 0));
+        colunas.setOpaque(false);
+        colunas.add(painelProjetos);
+        colunas.add(painelTarefas);
+
+        painel.add(topo, BorderLayout.NORTH);
+        painel.add(colunas, BorderLayout.CENTER);
+        atualizarListaProjetos();
+        return painel;
+    }
+
+    private void abrirFormularioProjeto(Projeto projeto) {
+        if (disciplinas.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Cadastre uma disciplina antes de criar um projeto.",
+                    "Nenhuma disciplina cadastrada", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        JTextField campoTitulo = new JTextField(projeto == null ? "" : projeto.getTitulo(), 20);
+        JTextField campoDescricao = new JTextField(projeto == null ? "" : projeto.getDescricao(), 20);
+        JTextField campoPrazo = new JTextField(
+                projeto == null ? "" : projeto.getPrazoFinal().toString(), 20);
+        JComboBox<Disciplina> campoDisciplina = new JComboBox<Disciplina>(
+                disciplinas.toArray(new Disciplina[disciplinas.size()]));
+        if (projeto != null) {
+            campoDisciplina.setSelectedItem(projeto.getDisciplina());
+            campoDisciplina.setEnabled(false);
+        }
+
+        JPanel formulario = new JPanel(new GridLayout(0, 2, 8, 10));
+        formulario.add(new JLabel("Título:"));
+        formulario.add(campoTitulo);
+        formulario.add(new JLabel("Descrição:"));
+        formulario.add(campoDescricao);
+        formulario.add(new JLabel("Prazo final (AAAA-MM-DD):"));
+        formulario.add(campoPrazo);
+        formulario.add(new JLabel("Disciplina:"));
+        formulario.add(campoDisciplina);
+
+        int resposta = JOptionPane.showConfirmDialog(this, formulario,
+                projeto == null ? "Novo projeto" : "Editar projeto",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+
+        if (resposta == JOptionPane.OK_OPTION) {
+            String titulo = campoTitulo.getText().trim();
+            String descricao = campoDescricao.getText().trim();
+            String prazo = campoPrazo.getText().trim();
+            Disciplina disciplina = (Disciplina) campoDisciplina.getSelectedItem();
+
+            if (titulo.isEmpty() || descricao.isEmpty() || prazo.isEmpty() || disciplina == null) {
+                JOptionPane.showMessageDialog(this, "Preencha todos os campos do projeto.",
+                        "Campos obrigatórios", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            try {
+                LocalDate dataFinal = LocalDate.parse(prazo);
+                if (projeto == null) {
+                    Projeto novoProjeto = new Projeto(titulo, descricao, dataFinal,
+                            LocalDate.now(), disciplina);
+                    projetos.add(novoProjeto);
+                    disciplina.adicionarAtividade(novoProjeto);
+                } else {
+                    projeto.setTitulo(titulo);
+                    projeto.setDescricao(descricao);
+                    projeto.setPrazoFinal(dataFinal);
+                }
+                atualizarListaProjetos();
+            } catch (DateTimeParseException erro) {
+                JOptionPane.showMessageDialog(this,
+                        "Digite a data no formato AAAA-MM-DD. Exemplo: 2026-12-20.",
+                        "Data inválida", JOptionPane.WARNING_MESSAGE);
+            }
+        }
+    }
+
+    private void editarProjetoSelecionado() {
+        Projeto selecionado = listaProjetos.getSelectedValue();
+        if (selecionado == null) {
+            JOptionPane.showMessageDialog(this, "Selecione um projeto para editar.");
+            return;
+        }
+        abrirFormularioProjeto(selecionado);
+    }
+
+    private void removerProjetoSelecionado() {
+        Projeto selecionado = listaProjetos.getSelectedValue();
+        if (selecionado == null) {
+            JOptionPane.showMessageDialog(this, "Selecione um projeto para excluir.");
+            return;
+        }
+
+        int resposta = JOptionPane.showConfirmDialog(this,
+                "Excluir o projeto e as tarefas vinculadas a ele?",
+                "Confirmar exclusão", JOptionPane.YES_NO_OPTION);
+        if (resposta == JOptionPane.YES_OPTION) {
+            for (Tarefa tarefa : selecionado.listarTarefas()) {
+                selecionado.getDisciplina().removerAtividade(tarefa);
+            }
+            selecionado.getDisciplina().removerAtividade(selecionado);
+            projetos.remove(selecionado);
+            atualizarListaProjetos();
+        }
+    }
+
+    private void abrirFormularioTarefa(Tarefa tarefa) {
+        Projeto projetoSelecionado = listaProjetos.getSelectedValue();
+        if (projetoSelecionado == null) {
+            JOptionPane.showMessageDialog(this, "Selecione um projeto antes de adicionar uma tarefa.");
+            return;
+        }
+
+        JTextField campoTitulo = new JTextField(tarefa == null ? "" : tarefa.getTitulo(), 20);
+        JTextField campoDescricao = new JTextField(tarefa == null ? "" : tarefa.getDescricao(), 20);
+        JTextField campoPrazo = new JTextField(
+                tarefa == null ? "" : tarefa.getPrazoEntrega().toString(), 20);
+        String[] prioridades = {"Baixa", "Média", "Alta"};
+        String[] status = {"Pendente", "Em andamento", "Concluída"};
+        JComboBox<String> campoPrioridade = new JComboBox<String>(prioridades);
+        JComboBox<String> campoStatus = new JComboBox<String>(status);
+        if (tarefa != null) {
+            campoPrioridade.setSelectedItem(tarefa.getPrioridade());
+            campoStatus.setSelectedItem(tarefa.getStatus());
+        }
+
+        JPanel formulario = new JPanel(new GridLayout(0, 2, 8, 10));
+        formulario.add(new JLabel("Título:"));
+        formulario.add(campoTitulo);
+        formulario.add(new JLabel("Descrição:"));
+        formulario.add(campoDescricao);
+        formulario.add(new JLabel("Prazo (AAAA-MM-DD):"));
+        formulario.add(campoPrazo);
+        formulario.add(new JLabel("Prioridade:"));
+        formulario.add(campoPrioridade);
+        formulario.add(new JLabel("Status:"));
+        formulario.add(campoStatus);
+
+        int resposta = JOptionPane.showConfirmDialog(this, formulario,
+                tarefa == null ? "Nova tarefa" : "Editar tarefa",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+
+        if (resposta == JOptionPane.OK_OPTION) {
+            String titulo = campoTitulo.getText().trim();
+            String descricao = campoDescricao.getText().trim();
+            String prazo = campoPrazo.getText().trim();
+
+            if (titulo.isEmpty() || descricao.isEmpty() || prazo.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Preencha todos os campos da tarefa.",
+                        "Campos obrigatórios", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            try {
+                LocalDate dataPrazo = LocalDate.parse(prazo);
+                if (tarefa == null) {
+                    Tarefa novaTarefa = new Tarefa(titulo, descricao, dataPrazo,
+                            (String) campoPrioridade.getSelectedItem(),
+                            (String) campoStatus.getSelectedItem(),
+                            projetoSelecionado.getDisciplina(), projetoSelecionado);
+                    projetoSelecionado.adicionarTarefa(novaTarefa);
+                    projetoSelecionado.getDisciplina().adicionarAtividade(novaTarefa);
+                } else {
+                    tarefa.setTitulo(titulo);
+                    tarefa.setDescricao(descricao);
+                    tarefa.setPrazoEntrega(dataPrazo);
+                    tarefa.setPrioridade((String) campoPrioridade.getSelectedItem());
+                    tarefa.setStatus((String) campoStatus.getSelectedItem());
+                }
+                atualizarListaTarefas();
+            } catch (DateTimeParseException erro) {
+                JOptionPane.showMessageDialog(this,
+                        "Digite a data no formato AAAA-MM-DD. Exemplo: 2026-12-20.",
+                        "Data inválida", JOptionPane.WARNING_MESSAGE);
+            }
+        }
+    }
+
+    private void editarTarefaSelecionada() {
+        Tarefa selecionada = listaTarefas.getSelectedValue();
+        if (selecionada == null) {
+            JOptionPane.showMessageDialog(this, "Selecione uma tarefa para editar.");
+            return;
+        }
+        abrirFormularioTarefa(selecionada);
+    }
+
+    private void removerTarefaSelecionada() {
+        Projeto projeto = listaProjetos.getSelectedValue();
+        Tarefa tarefa = listaTarefas.getSelectedValue();
+        if (projeto == null || tarefa == null) {
+            JOptionPane.showMessageDialog(this, "Selecione uma tarefa para excluir.");
+            return;
+        }
+
+        int resposta = JOptionPane.showConfirmDialog(this,
+                "Deseja realmente excluir a tarefa " + tarefa.getTitulo() + "?",
+                "Confirmar exclusão", JOptionPane.YES_NO_OPTION);
+        if (resposta == JOptionPane.YES_OPTION) {
+            projeto.removerTarefa(tarefa);
+            projeto.getDisciplina().removerAtividade(tarefa);
+            atualizarListaTarefas();
+        }
+    }
+
+    private void atualizarListaProjetos() {
+        modeloListaProjetos.clear();
+        for (Projeto projeto : projetos) {
+            modeloListaProjetos.addElement(projeto);
+        }
+        atualizarListaTarefas();
+    }
+
+    private void atualizarListaTarefas() {
+        modeloListaTarefas.clear();
+        if (listaProjetos == null) {
+            return;
+        }
+        Projeto projeto = listaProjetos.getSelectedValue();
+        if (projeto != null) {
+            for (Tarefa tarefa : projeto.listarTarefas()) {
+                modeloListaTarefas.addElement(tarefa);
+            }
         }
     }
 
