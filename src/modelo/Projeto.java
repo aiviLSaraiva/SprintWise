@@ -22,6 +22,10 @@ public class Projeto extends Atividade {
     public LocalDate getPrazoFinal() {return prazoFinal;}
     public LocalDate getDataCriacao() {return dataCriacao;}
 
+    public void setPrazoFinal(LocalDate prazoFinal) { this.prazoFinal = prazoFinal; }
+    public void setDataCriacao(LocalDate dataCriacao) { this.dataCriacao = dataCriacao; }
+    public void setDisciplina(Disciplina disciplina) { this.disciplina = disciplina; }
+
     public void adicionarTarefa(Tarefa tarefa){
         this.tarefas.add(tarefa);
     }
