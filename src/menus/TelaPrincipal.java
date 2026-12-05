@@ -6,24 +6,33 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.DefaultListModel;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.border.EmptyBorder;
 
+import modelo.Disciplina;
+
 /**
  * Janela principal do SprintWise e ponto de entrada da interface Swing.
- * As telas dos módulos podem ser conectadas aqui conforme forem implementadas.
  */
 public class TelaPrincipal extends JFrame {
     private static final Color AZUL_ESCURO = new Color(23, 37, 84);
@@ -37,6 +46,9 @@ public class TelaPrincipal extends JFrame {
     private final JPanel areaDeConteudo = new JPanel(gerenciadorDeTelas);
     private final JLabel tituloDaPagina = new JLabel("Visão geral");
     private final Map<String, JButton> botoesDeNavegacao = new LinkedHashMap<String, JButton>();
+    private final List<Disciplina> disciplinas = new ArrayList<Disciplina>();
+    private final DefaultListModel<Disciplina> modeloListaDisciplinas = new DefaultListModel<Disciplina>();
+    private JList<Disciplina> listaDisciplinas;
     private String paginaAtual = "inicio";
 
     public TelaPrincipal() {
@@ -127,12 +139,11 @@ public class TelaPrincipal extends JFrame {
 
     private void registrarTelas() {
         areaDeConteudo.add(criarTelaInicial(), "inicio");
-        areaDeConteudo.add(criarTelaDeModulo("Disciplinas",
-                "Aqui ficará a área de cadastro e consulta das disciplinas."), "disciplinas");
+        areaDeConteudo.add(criarTelaDisciplinas(), "disciplinas");
         areaDeConteudo.add(criarTelaDeModulo("Projetos e tarefas",
-                "Aqui ficará a área de organização dos projetos e tarefas."), "projetos");
+                "A área de organização dos projetos e tarefas será implementada na próxima etapa."), "projetos");
         areaDeConteudo.add(criarTelaDeModulo("Eventos",
-                "Aqui ficará a área de cadastro e consulta dos eventos acadêmicos."), "eventos");
+                "A área de cadastro e consulta dos eventos acadêmicos será implementada depois."), "eventos");
     }
 
     private JPanel criarTelaInicial() {
@@ -159,7 +170,7 @@ public class TelaPrincipal extends JFrame {
 
         JPanel atalhos = new JPanel(new GridLayout(1, 3, 16, 0));
         atalhos.setOpaque(false);
-        atalhos.add(criarCartao("Disciplinas", "Acesse suas matérias cadastradas."));
+        atalhos.add(criarCartao("Disciplinas", "Cadastre e consulte suas matérias."));
         atalhos.add(criarCartao("Projetos e tarefas", "Acompanhe atividades e prazos."));
         atalhos.add(criarCartao("Eventos", "Consulte provas e compromissos."));
 
@@ -217,6 +228,160 @@ public class TelaPrincipal extends JFrame {
         return cartao;
     }
 
+    private JPanel criarTelaDisciplinas() {
+        JPanel painel = new JPanel(new BorderLayout(0, 18));
+        painel.setOpaque(false);
+
+        JPanel topo = new JPanel(new BorderLayout());
+        topo.setOpaque(false);
+
+        JPanel textos = new JPanel();
+        textos.setOpaque(false);
+        textos.setLayout(new BoxLayout(textos, BoxLayout.Y_AXIS));
+
+        JLabel titulo = new JLabel("Suas disciplinas");
+        titulo.setFont(new Font("SansSerif", Font.BOLD, 22));
+        titulo.setForeground(TEXTO);
+
+        JLabel descricao = new JLabel("Cadastre as matérias da sua grade acadêmica.");
+        descricao.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        descricao.setForeground(TEXTO_SECUNDARIO);
+        descricao.setBorder(new EmptyBorder(6, 0, 0, 0));
+        textos.add(titulo);
+        textos.add(descricao);
+
+        JButton adicionar = new JButton("Adicionar disciplina");
+        adicionar.setBackground(AZUL_ATIVO);
+        adicionar.setForeground(BRANCO);
+        adicionar.setFocusPainted(false);
+        adicionar.addActionListener(evento -> abrirFormularioDisciplina(null));
+
+        topo.add(textos, BorderLayout.WEST);
+        topo.add(adicionar, BorderLayout.EAST);
+
+        listaDisciplinas = new JList<Disciplina>(modeloListaDisciplinas);
+        listaDisciplinas.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        listaDisciplinas.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        listaDisciplinas.setFixedCellHeight(54);
+        listaDisciplinas.setCellRenderer((lista, disciplina, indice, selecionado, foco) -> {
+            JPanel item = new JPanel(new BorderLayout());
+            item.setBackground(selecionado ? new Color(225, 234, 250) : BRANCO);
+            item.setBorder(new EmptyBorder(8, 14, 8, 14));
+
+            JLabel nome = new JLabel(disciplina.getNome());
+            nome.setFont(new Font("SansSerif", Font.BOLD, 14));
+            nome.setForeground(TEXTO);
+
+            JLabel detalhes = new JLabel("Código: " + disciplina.getCodigo()
+                    + "   |   Professor(a): " + disciplina.getProfessor());
+            detalhes.setFont(new Font("SansSerif", Font.PLAIN, 12));
+            detalhes.setForeground(TEXTO_SECUNDARIO);
+
+            item.add(nome, BorderLayout.NORTH);
+            item.add(detalhes, BorderLayout.SOUTH);
+            return item;
+        });
+
+        JScrollPane rolagem = new JScrollPane(listaDisciplinas);
+        rolagem.setBorder(BorderFactory.createLineBorder(new Color(229, 233, 240)));
+        rolagem.getViewport().setBackground(BRANCO);
+
+        JButton editar = new JButton("Editar");
+        JButton remover = new JButton("Excluir");
+        editar.addActionListener(evento -> editarDisciplinaSelecionada());
+        remover.addActionListener(evento -> removerDisciplinaSelecionada());
+
+        JPanel acoes = new JPanel(new BorderLayout());
+        acoes.setOpaque(false);
+        JPanel botoes = new JPanel(new GridLayout(1, 2, 10, 0));
+        botoes.setOpaque(false);
+        botoes.add(editar);
+        botoes.add(remover);
+        acoes.add(botoes, BorderLayout.EAST);
+
+        painel.add(topo, BorderLayout.NORTH);
+        painel.add(rolagem, BorderLayout.CENTER);
+        painel.add(acoes, BorderLayout.SOUTH);
+        atualizarListaDisciplinas();
+        return painel;
+    }
+
+    private void abrirFormularioDisciplina(Disciplina disciplina) {
+        JTextField campoNome = new JTextField(disciplina == null ? "" : disciplina.getNome(), 22);
+        JTextField campoProfessor = new JTextField(disciplina == null ? "" : disciplina.getProfessor(), 22);
+        JTextField campoCodigo = new JTextField(disciplina == null ? "" : disciplina.getCodigo(), 22);
+
+        JPanel formulario = new JPanel(new GridLayout(0, 2, 8, 10));
+        formulario.add(new JLabel("Nome:"));
+        formulario.add(campoNome);
+        formulario.add(new JLabel("Professor(a):"));
+        formulario.add(campoProfessor);
+        formulario.add(new JLabel("Código:"));
+        formulario.add(campoCodigo);
+
+        String titulo = disciplina == null ? "Nova disciplina" : "Editar disciplina";
+        int resposta = JOptionPane.showConfirmDialog(this, formulario, titulo,
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+
+        if (resposta == JOptionPane.OK_OPTION) {
+            String nome = campoNome.getText().trim();
+            String professor = campoProfessor.getText().trim();
+            String codigo = campoCodigo.getText().trim();
+
+            if (nome.isEmpty() || professor.isEmpty() || codigo.isEmpty()) {
+                JOptionPane.showMessageDialog(this,
+                        "Preencha o nome, o professor e o código da disciplina.",
+                        "Campos obrigatórios", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            if (disciplina == null) {
+                disciplinas.add(new Disciplina(nome, professor, codigo));
+            } else {
+                disciplina.setNome(nome);
+                disciplina.setProfessor(professor);
+                disciplina.setCodigo(codigo);
+            }
+            atualizarListaDisciplinas();
+        }
+    }
+
+    private void editarDisciplinaSelecionada() {
+        Disciplina selecionada = listaDisciplinas.getSelectedValue();
+        if (selecionada == null) {
+            JOptionPane.showMessageDialog(this, "Selecione uma disciplina para editar.");
+            return;
+        }
+        abrirFormularioDisciplina(selecionada);
+    }
+
+    private void removerDisciplinaSelecionada() {
+        Disciplina selecionada = listaDisciplinas.getSelectedValue();
+        if (selecionada == null) {
+            JOptionPane.showMessageDialog(this, "Selecione uma disciplina para excluir.");
+            return;
+        }
+
+        int resposta = JOptionPane.showConfirmDialog(this,
+                "Deseja realmente excluir a disciplina " + selecionada.getNome() + "?",
+                "Confirmar exclusão", JOptionPane.YES_NO_OPTION);
+
+        if (resposta == JOptionPane.YES_OPTION) {
+            disciplinas.remove(selecionada);
+            atualizarListaDisciplinas();
+        }
+    }
+
+    private void atualizarListaDisciplinas() {
+        if (modeloListaDisciplinas == null) {
+            return;
+        }
+        modeloListaDisciplinas.clear();
+        for (Disciplina disciplina : disciplinas) {
+            modeloListaDisciplinas.addElement(disciplina);
+        }
+    }
+
     private JPanel criarTelaDeModulo(String titulo, String descricao) {
         JPanel painel = new JPanel(new BorderLayout());
         painel.setOpaque(false);
@@ -240,15 +405,8 @@ public class TelaPrincipal extends JFrame {
         descricaoLabel.setBorder(new EmptyBorder(12, 0, 0, 0));
         descricaoLabel.setAlignmentX(LEFT_ALIGNMENT);
 
-        JLabel status = new JLabel("Módulo preparado para receber sua implementação.");
-        status.setFont(new Font("SansSerif", Font.PLAIN, 12));
-        status.setForeground(AZUL_ATIVO);
-        status.setBorder(new EmptyBorder(24, 0, 0, 0));
-        status.setAlignmentX(LEFT_ALIGNMENT);
-
         cartao.add(tituloLabel);
         cartao.add(descricaoLabel);
-        cartao.add(status);
         painel.add(cartao, BorderLayout.NORTH);
         return painel;
     }
