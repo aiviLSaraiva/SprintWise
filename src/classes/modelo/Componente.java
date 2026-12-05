@@ -5,11 +5,11 @@ import excecoes.*;
 import java.util.List;
 import java.util.ArrayList;
 
-public abstract class Componentes {
+public abstract class Componente {
     private String nome;
     private List<Atividade> atividades;
 
-    public Componentes(String nome){
+    public Componente(String nome){
     this.nome = nome;
     this.atividades = new ArrayList<>();
     }
