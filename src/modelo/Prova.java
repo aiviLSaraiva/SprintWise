@@ -14,4 +14,8 @@ public class Prova extends Evento {
     public String getConteudo() {
         return conteudo;
     }
+
+    public void setConteudo(String conteudo) {
+        this.conteudo = conteudo;
+    }
 }
