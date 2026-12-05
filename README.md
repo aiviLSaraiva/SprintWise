@@ -1,38 +1,36 @@
 # SprintWise
 
-Projeto de POO da UFC.
+Trabalho de Programação Orientada a Objetos (POO).
 
-O SprintWise é um organizador acadêmico para reunir disciplinas, projetos, tarefas e eventos da faculdade.
+O SprintWise é um programa para ajudar a organizar as atividades da faculdade, como disciplinas, projetos, tarefas e eventos.
 
 ## Tecnologias
 
 - Java
 - Java Swing
-- Arquivos locais (parte de persistência ainda será desenvolvida)
 
-## Funcionalidades planejadas
+## O que o programa pretende fazer
 
 - Cadastrar disciplinas
 - Organizar projetos e tarefas
 - Registrar provas e outros eventos
 - Acompanhar prazos
-- Salvar os dados para usar depois
+- Guardar os dados em arquivos
 
-As funções estão sendo feitas aos poucos. No momento, a interface principal permite navegar pelas áreas do sistema e algumas classes do modelo já foram criadas.
+O programa ainda está em desenvolvimento. Algumas partes já começaram e outras serão feitas aos poucos.
 
-## Organização
+## Pastas
 
-- `src/modelo`: classes de Disciplina, Projeto, Tarefa e Evento
-- `src/menus`: telas do programa
-- `src/servicos`: operações usadas pelas telas
-- `src/persistencia`: leitura e gravação dos dados
-- `data`: arquivos de dados
-- `testes`: testes do programa
-- `docs`: documentos do projeto
+- `src/modelo`: classes principais do trabalho.
+- `src/menus`: telas do programa.
+- `src/servicos`: operações usadas pelas telas.
+- `src/persistencia`: arquivos e código para salvar os dados.
+- `data`: local dos dados salvos.
+- `testes`: testes do programa.
 
-## Executar
+## Como executar
 
-É necessário ter o JDK instalado. Na pasta principal, abra o terminal e execute:
+É necessário ter o Java (JDK) instalado. Na pasta principal, abra o terminal e execute:
 
 ```bash
 javac -d out src/modelo/*.java src/menus/*.java
