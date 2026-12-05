@@ -3,7 +3,9 @@ package gerenciamento;
 import excecoes.*;
 
 import modelo.Projeto;
+import modelo.Tarefa;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.ArrayList;
 
@@ -20,13 +22,13 @@ public class ProjetoManager {
 
         if (novo == null) {
             throw new IllegalArgumentException(
-                    "O projeto não pode ser nulo.");
+                "O projeto não pode ser nulo.");
         }
 
         for (Projeto projeto : projetos) {
             if (projeto.getTitulo().equalsIgnoreCase(novo.getTitulo())) {
                 throw new ProjetoDuplicadoException(
-                        "Já existe um projeto com esse título.");
+                    "Já existe um projeto com esse título.");
             }
         }
 
@@ -43,21 +45,21 @@ public class ProjetoManager {
         }
 
         throw new ProjetoNaoEncontradoException(
-                "Projeto não encontrado.");
+            "Projeto não encontrado.");
     }
 
     public void removerProjeto(Projeto projeto)
             throws ProjetoNaoEncontradoException,
-            ProjetoComTarefasException {
+                   ProjetoComTarefasException {
 
         if (projeto == null || !projetos.contains(projeto)) {
             throw new ProjetoNaoEncontradoException(
-                    "Projeto não cadastrado.");
+                "Projeto não cadastrado.");
         }
 
         if (!projeto.listarTarefas().isEmpty()) {
             throw new ProjetoComTarefasException(
-                    "Não é possível remover um projeto que possui tarefas.");
+                "Não é possível remover um projeto que possui tarefas.");
         }
 
         projetos.remove(projeto);
@@ -65,6 +67,33 @@ public class ProjetoManager {
 
     public List<Projeto> listarProjetos() {
         return List.copyOf(projetos);
+    }
+
+    public void editarProjeto(String tituloAtual, String novoTitulo,
+                              String novaDescricao, LocalDate novoPrazoFinal)
+            throws ProjetoNaoEncontradoException,
+                   ProjetoDuplicadoException,
+                   PrazoTarefaInvalidoException {
+
+        Projeto projeto = buscarProjeto(tituloAtual);
+
+        if (novoTitulo == null || novoTitulo.isBlank()) {
+            throw new IllegalArgumentException(
+                "O título não pode ser vazio.");
+        }
+
+        for (Projeto outro : projetos) {
+            if (outro != projeto &&
+                outro.getTitulo().equalsIgnoreCase(novoTitulo)) {
+
+                throw new ProjetoDuplicadoException(
+                    "Já existe um projeto com esse título.");
+            }
+        }
+
+        projeto.setTitulo(novoTitulo);
+        projeto.setDescricao(novaDescricao);
+        projeto.setPrazoFinal(novoPrazoFinal);
     }
 }
 
