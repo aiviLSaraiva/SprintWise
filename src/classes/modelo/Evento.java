@@ -6,17 +6,17 @@ import java.time.LocalTime;
     public class Evento extends Atividade {
         private LocalDate data;
         private LocalTime hora;
-        private Disciplina disciplina;
+        private Componente componente;
 
         public Evento(String titulo, String descricao, LocalDate data, LocalTime hora, Disciplina disciplina) {
             super(titulo, descricao);
             this.data = data;
             this.hora = hora;
-            this.disciplina = disciplina;
+            this.componente = componente;
         }
         public LocalDate getData() {return data;}
         public LocalTime getHora() {return hora;}
-        public Disciplina getDisciplina() {return disciplina;}
+        public Disciplina getComponente() {return componente;}
 
 
     }
