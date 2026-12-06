@@ -3,6 +3,7 @@ package modelo;
 import java.time.LocalDate;
 
 public class Tarefa extends Atividade {
+    private static final long serialVersionUID = 1L;
     private LocalDate prazoEntrega;
     private String prioridade;
     private String status;
