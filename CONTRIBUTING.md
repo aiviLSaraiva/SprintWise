@@ -33,4 +33,4 @@ O passo a passo com mais detalhes está em [docs/GUIA_GITHUB.md](docs/GUIA_GITHU
 - Use mensagens de commit curtas, como:
   - `feat: cadastrar disciplinas`
   - `fix: corrigir validação de prazo`
-  - `docs: explicar a pasta classes`
+  - `docs: explicar a organização do código`

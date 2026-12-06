@@ -1,212 +1,102 @@
 package gerenciamento;
 
-import excecoes.*;
-
-import modelo.Componente;
-import modelo.Evento;
-import modelo.TipoEvento;
-
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import modelo.Componente;
+import modelo.Disciplina;
+import modelo.Evento;
+import modelo.TipoEvento;
 
 public class EventoManager {
+    private final List<Evento> eventos;
+    private final List<Componente> componentes;
 
-    // Ordem cronológica: data, depois hora, depois título.
-    // Eventos sem data (ou sem hora no mesmo dia) ficam por último.
-    private static final Comparator<Evento> CRONOLOGICA =
-        Comparator.comparing(Evento::getData,
-                    Comparator.nullsLast(Comparator.naturalOrder()))
-                  .thenComparing(Evento::getHora,
-                    Comparator.nullsLast(Comparator.naturalOrder()))
-                  .thenComparing(e -> e.getTitulo().toLowerCase());
-
-    private List<Evento> eventos;
-    private DisciplinaManager disciplinaManager;
-    private ExtracurricularManager extracurricularManager;
-
-    public EventoManager(DisciplinaManager disciplinaManager,
-                         ExtracurricularManager extracurricularManager) {
-
-        if (disciplinaManager == null || extracurricularManager == null) {
-            throw new IllegalArgumentException(
-                "Os gerenciadores de disciplinas e extracurriculares " +
-                "não podem ser nulos.");
-        }
-
-        this.eventos = new ArrayList<>();
-        this.disciplinaManager = disciplinaManager;
-        this.extracurricularManager = extracurricularManager;
+    public EventoManager(List<Evento> eventos, List<Componente> componentes) {
+        if (eventos == null || componentes == null) throw new IllegalArgumentException("As listas não podem ser nulas.");
+        this.eventos = eventos;
+        this.componentes = componentes;
     }
 
-    public void cadastrarEvento(Evento novo)
-            throws AtividadeDuplicadaException,
-                   DisciplinaNaoEncontradaException {
-
-        if (novo == null) {
-            throw new IllegalArgumentException(
-                "O evento não pode ser nulo.");
+    public void cadastrar(Evento evento) {
+        if (evento == null) throw new IllegalArgumentException("O evento não pode ser nulo.");
+        validar(evento.getTitulo(), evento.getData(), evento.getHora());
+        if (evento.getComponente() == null || !componentes.contains(evento.getComponente())) {
+            throw new IllegalArgumentException("Selecione uma disciplina ou atividade cadastrada para o evento.");
         }
-
-        validarTitulo(novo.getTitulo());
-        validarDataHora(novo.getData(), novo.getHora());
-
-        // RN02: o evento precisa estar em uma disciplina cadastrada.
-        if (novo.getComponente() == null
-                || !componenteCadastrado(novo.getComponente())) {
-
-            throw new DisciplinaNaoEncontradaException(
-                "O evento deve estar associado a uma disciplina cadastrada.");
-        }
-
-        // Lança AtividadeDuplicadaException se o título já existir
-        // na disciplina; só depois o evento entra na lista.
-        novo.getComponente().adicionarAtividade(novo);
-        this.eventos.add(novo);
+        verificarTitulo(evento, evento.getTitulo(), evento.getComponente());
+        evento.getComponente().adicionarAtividade(evento);
+        eventos.add(evento);
     }
 
-    public Evento buscarEvento(String titulo, Componente componente)
-            throws AtividadeNaoEncontradaException {
-
-        for (Evento evento : eventos) {
-            if (titulo != null
-                    && evento.getTitulo().equalsIgnoreCase(titulo)
-                    && evento.getComponente() == componente) {
-
-                return evento;
-            }
-        }
-
-        throw new AtividadeNaoEncontradaException(
-            "O evento não foi encontrado.");
+    public void editar(Evento evento, String titulo, String descricao, LocalDate data, LocalTime hora) {
+        if (!eventos.contains(evento)) throw new IllegalArgumentException("Evento não encontrado.");
+        validar(titulo, data, hora);
+        verificarTitulo(evento, titulo, evento.getComponente());
+        evento.getComponente().alterarTituloAtividade(evento, titulo);
+        evento.setDescricao(descricao);
+        evento.setData(data);
+        evento.setHora(hora);
     }
 
-    public void editarEvento(String tituloAtual, Componente componente,
-                             String novoTitulo, String novaDescricao,
-                             LocalDate novaData, LocalTime novaHora)
-            throws AtividadeNaoEncontradaException,
-                   AtividadeDuplicadaException {
-
-        Evento evento = buscarEvento(tituloAtual, componente);
-
-        validarTitulo(novoTitulo);
-        validarDataHora(novaData, novaHora);
-
-        // Valida duplicidade antes de alterar qualquer dado.
-        componente.alterarTituloAtividade(evento, novoTitulo);
-
-        evento.setDescricao(novaDescricao);
-        evento.setData(novaData);
-        evento.setHora(novaHora);
-    }
-
-    public void removerEvento(String titulo, Componente componente)
-            throws AtividadeNaoEncontradaException {
-
-        Evento evento = buscarEvento(titulo, componente);
-
+    public void remover(Evento evento) {
+        if (!eventos.remove(evento)) throw new IllegalArgumentException("Evento não encontrado.");
+        Componente componente = evento.getComponente();
         componente.removerAtividade(evento);
-        eventos.remove(evento);
     }
 
-    // Todos os eventos em ordem cronológica.
-    public List<Evento> listarEventos() {
+    public List<Evento> listar() {
         List<Evento> resultado = new ArrayList<>(eventos);
-        resultado.sort(CRONOLOGICA);
+        resultado.sort(Comparator.comparing(Evento::getData,
+                Comparator.nullsLast(Comparator.naturalOrder()))
+                .thenComparing(Evento::getHora, Comparator.nullsLast(Comparator.naturalOrder())));
         return List.copyOf(resultado);
     }
 
-    // Eventos de uma disciplina (ou extracurricular), em ordem cronológica.
-    public List<Evento> listarPorComponente(Componente componente) {
-
-        if (componente == null) {
-            throw new IllegalArgumentException(
-                "A disciplina não pode ser nula.");
-        }
-
-        List<Evento> resultado = new ArrayList<>();
-
-        for (Evento evento : eventos) {
-            if (evento.getComponente() == componente) {
-                resultado.add(evento);
-            }
-        }
-
-        resultado.sort(CRONOLOGICA);
-        return List.copyOf(resultado);
-    }
-
-    // Eventos de um tipo (prova, seminário etc.), em ordem cronológica.
-    public List<Evento> listarPorTipo(TipoEvento tipo) {
-
-        if (tipo == null) {
-            throw new IllegalArgumentException(
-                "O tipo do evento não pode ser nulo.");
-        }
-
-        List<Evento> resultado = new ArrayList<>();
-
-        for (Evento evento : eventos) {
-            if (evento.getTipo() == tipo) {
-                resultado.add(evento);
-            }
-        }
-
-        resultado.sort(CRONOLOGICA);
-        return List.copyOf(resultado);
-    }
-
-    // Próximos compromissos: eventos com data a partir de "hoje",
-    // em ordem cronológica, limitados a "limite" itens.
     public List<Evento> listarProximos(LocalDate hoje, int limite) {
-
-        if (hoje == null) {
-            throw new IllegalArgumentException(
-                "A data de referência não pode ser nula.");
-        }
-
-        if (limite <= 0) {
-            throw new IllegalArgumentException(
-                "O limite deve ser maior que zero.");
-        }
-
+        if (hoje == null || limite <= 0) throw new IllegalArgumentException("Data e limite inválidos.");
         List<Evento> resultado = new ArrayList<>();
-
-        for (Evento evento : listarEventos()) {
-            if (evento.getData() != null
-                    && !evento.getData().isBefore(hoje)) {
-
+        for (Evento evento : listar()) {
+            if (evento.getData() != null && !evento.getData().isBefore(hoje)) {
                 resultado.add(evento);
-
-                if (resultado.size() == limite) {
-                    break;
-                }
+                if (resultado.size() == limite) break;
             }
         }
-
         return List.copyOf(resultado);
     }
 
-    private boolean componenteCadastrado(Componente componente) {
-        return disciplinaManager.listarDisciplinas().contains(componente)
-            || extracurricularManager.listarExtracurriculares()
-                                     .contains(componente);
+    public List<Evento> listarPorTipo(TipoEvento tipo) {
+        if (tipo == null) throw new IllegalArgumentException("O tipo do evento não pode ser nulo.");
+        List<Evento> resultado = new ArrayList<>();
+        for (Evento evento : listar()) if (evento.getTipo() == tipo) resultado.add(evento);
+        return List.copyOf(resultado);
     }
 
-    private void validarTitulo(String titulo) {
-        if (titulo == null || titulo.isBlank()) {
-            throw new IllegalArgumentException(
-                "O título do evento não pode ser vazio.");
-        }
+    public List<Evento> listarPorDisciplina(Disciplina disciplina) {
+        if (disciplina == null) throw new IllegalArgumentException("A disciplina não pode ser nula.");
+        return listarPorComponente(disciplina);
     }
 
-    // Data e hora são opcionais, mas uma hora sem data não faz sentido.
-    private void validarDataHora(LocalDate data, LocalTime hora) {
-        if (data == null && hora != null) {
-            throw new IllegalArgumentException(
-                "Não é possível informar a hora de um evento sem data.");
+    public List<Evento> listarPorComponente(Componente componente) {
+        if (componente == null) throw new IllegalArgumentException("O componente não pode ser nulo.");
+        List<Evento> resultado = new ArrayList<>();
+        for (Evento evento : listar()) if (evento.getComponente() == componente) resultado.add(evento);
+        return List.copyOf(resultado);
+    }
+
+    private void validar(String titulo, LocalDate data, LocalTime hora) {
+        if (titulo == null || titulo.isBlank()) throw new IllegalArgumentException("O título do evento não pode ser vazio.");
+        if (data == null) throw new IllegalArgumentException("A data do evento é obrigatória.");
+    }
+
+    private void verificarTitulo(Evento evento, String titulo, Componente componente) {
+        for (Evento atual : eventos) {
+            if (atual != evento && atual.getComponente() == componente
+                    && atual.getTitulo().equalsIgnoreCase(titulo)) {
+                throw new IllegalArgumentException("Já existe um evento com esse título neste componente.");
+            }
         }
     }
 }
