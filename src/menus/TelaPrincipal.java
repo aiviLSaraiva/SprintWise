@@ -70,6 +70,7 @@ public class TelaPrincipal extends JFrame {
     private final Map<String, JButton> botoesDeNavegacao = new LinkedHashMap<String, JButton>();
     private final List<Disciplina> disciplinas = new ArrayList<Disciplina>();
     private final List<Extracurricular> extracurriculares = new ArrayList<Extracurricular>();
+    private final List<Componente> componentes = new ArrayList<Componente>();
     private final DefaultListModel<Extracurricular> modeloListaExtracurriculares = new DefaultListModel<Extracurricular>();
     private JList<Extracurricular> listaExtracurriculares;
     private final DefaultListModel<Tarefa> modeloListaTarefasExtras = new DefaultListModel<Tarefa>();
@@ -81,7 +82,7 @@ public class TelaPrincipal extends JFrame {
     private final List<Evento> eventos = new ArrayList<Evento>();
     private final DisciplinaManager gerenciadorDisciplinas = new DisciplinaManager(disciplinas);
     private final ProjetoManager gerenciadorProjetos = new ProjetoManager(projetos);
-    private final TarefaManager gerenciadorTarefas = new TarefaManager(projetos);
+    private final TarefaManager gerenciadorTarefas = new TarefaManager(projetos, componentes);
     private final EventoManager gerenciadorEventos = new EventoManager(eventos);
     private final ExtracurricularManager gerenciadorExtracurriculares = new ExtracurricularManager(extracurriculares);
     private final DefaultListModel<Evento> modeloListaEventos = new DefaultListModel<Evento>();
@@ -117,6 +118,8 @@ public class TelaPrincipal extends JFrame {
             if (dados != null) {
                 disciplinas.addAll(dados.getDisciplinas());
                 extracurriculares.addAll(dados.getExtracurriculares());
+                componentes.addAll(disciplinas);
+                componentes.addAll(extracurriculares);
                 projetos.addAll(dados.getProjetos());
                 eventos.addAll(dados.getEventos());
             }
@@ -556,7 +559,9 @@ public class TelaPrincipal extends JFrame {
 
             try {
                 if (disciplina == null) {
-                    gerenciadorDisciplinas.cadastrar(new Disciplina(nome, professor, codigo));
+                    Disciplina nova = new Disciplina(nome, professor, codigo);
+                    gerenciadorDisciplinas.cadastrar(nova);
+                    componentes.add(nova);
                 } else {
                     gerenciadorDisciplinas.editar(disciplina, nome, professor, codigo);
                 }
@@ -592,6 +597,7 @@ public class TelaPrincipal extends JFrame {
         if (resposta == JOptionPane.YES_OPTION) {
             try {
                 gerenciadorDisciplinas.remover(selecionada);
+                componentes.remove(selecionada);
                 atualizarListaDisciplinas();
                 salvarDados();
             } catch (IllegalArgumentException erro) {
@@ -617,10 +623,7 @@ public class TelaPrincipal extends JFrame {
     }
 
     private List<Componente> componentesDisponiveis() {
-        List<Componente> resultado = new ArrayList<Componente>();
-        resultado.addAll(disciplinas);
-        resultado.addAll(extracurriculares);
-        return resultado;
+        return new ArrayList<Componente>(componentes);
     }
 
     private JPanel criarTelaExtracurriculares() {
@@ -675,6 +678,7 @@ public class TelaPrincipal extends JFrame {
             }
             try {
                 gerenciadorExtracurriculares.remover(selecionada);
+                componentes.remove(selecionada);
                 atualizarListaExtracurriculares();
                 salvarDados();
             } catch (IllegalArgumentException erro) {
@@ -735,7 +739,9 @@ public class TelaPrincipal extends JFrame {
         if (resposta != JOptionPane.OK_OPTION) return;
         try {
             if (atividade == null) {
-                gerenciadorExtracurriculares.cadastrar(new Extracurricular(nome.getText().trim(), descricao.getText().trim()));
+                Extracurricular nova = new Extracurricular(nome.getText().trim(), descricao.getText().trim());
+                gerenciadorExtracurriculares.cadastrar(nova);
+                componentes.add(nova);
             } else {
                 gerenciadorExtracurriculares.editar(atividade, nome.getText().trim(), descricao.getText().trim());
             }
