@@ -1357,7 +1357,7 @@ public class TelaPrincipal extends JFrame {
         formulario.add(campoTipo);
         formulario.add(new JLabel("Conteúdo da prova:"));
         formulario.add(campoConteudo);
-        formulario.add(new JLabel("Data (AAAA-MM-DD, opcional):"));
+        formulario.add(new JLabel("Data (AAAA-MM-DD):"));
         formulario.add(campoData);
         formulario.add(new JLabel("Horário (HH:MM, opcional):"));
         formulario.add(campoHora);
@@ -1379,7 +1379,8 @@ public class TelaPrincipal extends JFrame {
                 return;
             }
             try {
-                LocalDate dataEvento = data.isEmpty() ? null : LocalDate.parse(data);
+                if (data.isEmpty()) throw new IllegalArgumentException("Informe a data do evento.");
+                LocalDate dataEvento = LocalDate.parse(data);
                 LocalTime horaEvento = hora.isEmpty() ? null : LocalTime.parse(hora);
                 TipoEvento tipo = (TipoEvento) campoTipo.getSelectedItem();
                 String conteudo = campoConteudo.getText().trim();
