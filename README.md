@@ -4,7 +4,7 @@
 
 Projeto final da disciplina **Programação Orientada a Objetos (TI0142)** — UFC, semestre 2026/2.
 
-> **Status:** em desenvolvimento e integração final.
+> **Status:** código integrado e testado; relatório e apresentação em preparação.
 
 ## 1. Visão geral
 
