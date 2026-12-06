@@ -19,6 +19,9 @@ public class TarefaManager {
         if (tarefa == null || tarefa.getPrazoEntrega() == null) {
             throw new IllegalArgumentException("A tarefa e seu prazo são obrigatórios.");
         }
+        if (tarefa.getProjeto() != projeto || tarefa.getDisciplina() != projeto.getDisciplina()) {
+            throw new IllegalArgumentException("A tarefa deve pertencer à disciplina e ao projeto selecionados.");
+        }
         validarDados(tarefa.getTitulo(), tarefa.getPrioridade(), tarefa.getStatus(), tarefa.getPrazoEntrega(), projeto);
         verificarTitulo(projeto, tarefa, tarefa.getTitulo());
         projeto.adicionarTarefa(tarefa);
