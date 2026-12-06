@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.List;
 
 public class Projeto extends Atividade {
+    private static final long serialVersionUID = 1L;
     private LocalDate prazoFinal;
     private LocalDate dataCriacao;
     private Disciplina disciplina;
