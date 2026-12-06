@@ -140,6 +140,121 @@ public class TarefaManager {
         tarefa.setStatus(novoStatus);
     }
 
+    // Filtra tarefas de uma disciplina.
+    public List<Tarefa> filtrarPorDisciplina(Disciplina disciplina) {
+
+        if (disciplina == null) {
+            throw new IllegalArgumentException(
+                "A disciplina não pode ser nula.");
+        }
+
+        List<Tarefa> resultado = new ArrayList<>();
+
+        for (Tarefa tarefa : tarefas) {
+            if (tarefa.getComponente() == disciplina) {
+                resultado.add(tarefa);
+            }
+        }
+
+        return List.copyOf(resultado);
+    }
+
+    // Filtra tarefas de um projeto.
+    public List<Tarefa> filtrarPorProjeto(Projeto projeto) {
+
+        if (projeto == null) {
+            throw new IllegalArgumentException(
+                "O projeto não pode ser nulo.");
+        }
+
+        List<Tarefa> resultado = new ArrayList<>();
+
+        for (Tarefa tarefa : tarefas) {
+            if (tarefa.getProjeto() == projeto) {
+                resultado.add(tarefa);
+            }
+        }
+
+        return List.copyOf(resultado);
+    }
+
+    // Filtra tarefas pelo status.
+    public List<Tarefa> filtrarPorStatus(String status) {
+
+        Tarefa.validarStatus(status);
+
+        List<Tarefa> resultado = new ArrayList<>();
+
+        for (Tarefa tarefa : tarefas) {
+            if (tarefa.getStatus().equalsIgnoreCase(status)) {
+                resultado.add(tarefa);
+            }
+        }
+
+        return List.copyOf(resultado);
+    }
+
+    // Filtra tarefas pela prioridade.
+    public List<Tarefa> filtrarPorPrioridade(String prioridade) {
+
+        Tarefa.validarPrioridade(prioridade);
+
+        List<Tarefa> resultado = new ArrayList<>();
+
+        for (Tarefa tarefa : tarefas) {
+            if (tarefa.getPrioridade().equalsIgnoreCase(prioridade)) {
+                resultado.add(tarefa);
+            }
+        }
+
+        return List.copyOf(resultado);
+    }
+
+    // Filtra tarefas com uma data de entrega específica.
+    public List<Tarefa> filtrarPorPrazo(LocalDate prazo) {
+
+        if (prazo == null) {
+            throw new IllegalArgumentException(
+                "O prazo não pode ser nulo.");
+        }
+
+        List<Tarefa> resultado = new ArrayList<>();
+
+        for (Tarefa tarefa : tarefas) {
+            if (tarefa.getPrazoEntrega().equals(prazo)) {
+                resultado.add(tarefa);
+            }
+        }
+
+        return List.copyOf(resultado);
+    }
+
+    // Filtra tarefas dentro de um intervalo de datas, incluindo os limites.
+    public List<Tarefa> filtrarPorPeriodo(LocalDate inicio, LocalDate fim) {
+
+        if (inicio == null || fim == null) {
+            throw new IllegalArgumentException(
+                "As datas não podem ser nulas.");
+        }
+
+        if (fim.isBefore(inicio)) {
+            throw new IllegalArgumentException(
+                "A data final não pode ser anterior à data inicial.");
+        }
+
+        List<Tarefa> resultado = new ArrayList<>();
+
+        for (Tarefa tarefa : tarefas) {
+            LocalDate prazo = tarefa.getPrazoEntrega();
+
+            if (!prazo.isBefore(inicio) && !prazo.isAfter(fim)) {
+                resultado.add(tarefa);
+            }
+        }
+
+        return List.copyOf(resultado);
+    }
+
     public List<Tarefa> listarTarefas() {
         return List.copyOf(this.tarefas);
     }
