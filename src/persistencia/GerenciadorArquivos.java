@@ -21,8 +21,8 @@ public class GerenciadorArquivos {
             throw new IOException("Não foi possível criar a pasta de dados.");
         }
 
-        try (ObjectOutputStream arquivo = new ObjectOutputStream(
-                new FileOutputStream(arquivoDados))) {
+        try (FileOutputStream saida = new FileOutputStream(arquivoDados);
+             ObjectOutputStream arquivo = new ObjectOutputStream(saida)) {
             arquivo.writeObject(dados);
         }
     }
@@ -36,8 +36,8 @@ public class GerenciadorArquivos {
             return null;
         }
 
-        try (ObjectInputStream arquivo = new ObjectInputStream(
-                new FileInputStream(arquivoDados))) {
+        try (FileInputStream entrada = new FileInputStream(arquivoDados);
+             ObjectInputStream arquivo = new ObjectInputStream(entrada)) {
             return (DadosProjeto) arquivo.readObject();
         }
     }

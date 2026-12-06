@@ -128,6 +128,36 @@ public class TestePersistencia {
             throw new AssertionError("As associações não foram preservadas.");
         }
 
+        Path arquivoCorrompido = pastaTeste.resolve("arquivo-corrompido.dat");
+        Files.writeString(arquivoCorrompido, "conteudo inválido");
+
+        boolean erroDeLeituraDetectado = false;
+        try {
+            GerenciadorArquivos.carregar(arquivoCorrompido.toFile());
+        } catch (java.io.IOException e) {
+            erroDeLeituraDetectado = true;
+        }
+        if (!erroDeLeituraDetectado) {
+            throw new AssertionError("Um arquivo inválido deveria gerar erro de leitura.");
+        }
+
+        Path destinoInvalido = pastaTeste.resolve("destino-invalido");
+        Files.createDirectory(destinoInvalido);
+
+        boolean erroDeGravacaoDetectado = false;
+        try {
+            GerenciadorArquivos.salvar(
+                    new DadosProjeto(disciplinas, projetos, eventos, extracurriculares),
+                    destinoInvalido.toFile());
+        } catch (java.io.IOException e) {
+            erroDeGravacaoDetectado = true;
+        }
+        if (!erroDeGravacaoDetectado) {
+            throw new AssertionError("Salvar em uma pasta deveria gerar erro de gravação.");
+        }
+
+        Files.deleteIfExists(arquivoCorrompido);
+        Files.deleteIfExists(destinoInvalido);
         Files.deleteIfExists(arquivoTeste.toPath());
         Files.deleteIfExists(pastaTeste);
         System.out.println("Teste de persistência aprovado.");
