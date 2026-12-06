@@ -42,4 +42,16 @@ public class Tarefa extends Atividade {
     public Projeto getProjeto() {
         return this.projeto;
     }
+
+    public void setPrazoEntrega(LocalDate prazoEntrega) {
+        this.prazoEntrega = prazoEntrega;
+    }
+
+    public void setPrioridade(String prioridade) {
+        this.prioridade = prioridade;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
 }
