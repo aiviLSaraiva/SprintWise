@@ -366,11 +366,13 @@ public class TelaPrincipal extends JFrame {
         JPanel controles = new JPanel(new GridLayout(1, 4, 8, 0));
         controles.setOpaque(false);
         filtroConsulta = new JComboBox<String>(
-                new String[] {"Tudo", "Disciplinas", "Projetos", "Tarefas", "Eventos"});
+                new String[] {"Tudo", "Disciplinas", "Projetos", "Tarefas", "Eventos",
+                        "Tarefas por status", "Tarefas por prioridade", "Tarefas por prazo"});
         filtroComponenteConsulta = new JComboBox<Object>();
+        filtroComponenteConsulta.setToolTipText("Filtrar por disciplina, atividade ou projeto");
         atualizarComponentesConsulta();
         campoConsulta = new JTextField();
-        campoConsulta.setToolTipText("Digite o nome ou selecione um componente");
+        campoConsulta.setToolTipText("Digite um nome, status, prioridade ou prazo");
         JButton pesquisar = new JButton("Pesquisar");
         pesquisar.addActionListener(acao -> realizarConsulta());
         campoConsulta.addActionListener(acao -> realizarConsulta());
@@ -396,11 +398,15 @@ public class TelaPrincipal extends JFrame {
         if (filtroComponenteConsulta == null) return;
         Object selecionado = filtroComponenteConsulta.getSelectedItem();
         filtroComponenteConsulta.removeAllItems();
-        filtroComponenteConsulta.addItem("Todos os componentes");
+        filtroComponenteConsulta.addItem("Todos os componentes/projetos");
         for (Componente componente : componentes) {
             filtroComponenteConsulta.addItem(componente);
         }
-        if (selecionado instanceof Componente && componentes.contains(selecionado)) {
+        for (Projeto projeto : projetos) {
+            filtroComponenteConsulta.addItem(projeto);
+        }
+        if ((selecionado instanceof Componente && componentes.contains(selecionado))
+                || (selecionado instanceof Projeto && projetos.contains(selecionado))) {
             filtroComponenteConsulta.setSelectedItem(selecionado);
         } else {
             filtroComponenteConsulta.setSelectedIndex(0);
@@ -411,17 +417,21 @@ public class TelaPrincipal extends JFrame {
         if (filtroConsulta == null || campoConsulta == null) return;
         atualizarComponentesConsulta();
         modeloResultadosConsulta.clear();
-        String termo = campoConsulta.getText().trim().toLowerCase();
+        String termo = campoConsulta.getText().trim();
+        String termoMinusculo = termo.toLowerCase();
         String tipo = (String) filtroConsulta.getSelectedItem();
         Object selecionado = filtroComponenteConsulta.getSelectedItem();
         Componente componenteSelecionado = selecionado instanceof Componente
                 ? (Componente) selecionado : null;
+        Projeto projetoSelecionado = selecionado instanceof Projeto
+                ? (Projeto) selecionado : null;
 
         if ("Tudo".equals(tipo) || "Disciplinas".equals(tipo)) {
             for (Disciplina disciplina : disciplinas) {
-                if ((componenteSelecionado == null || componenteSelecionado == disciplina)
-                        && (termo.isEmpty() || disciplina.getNome().toLowerCase().contains(termo)
-                        || disciplina.getCodigo().toLowerCase().contains(termo))) {
+                if (projetoSelecionado == null
+                        && (componenteSelecionado == null || componenteSelecionado == disciplina)
+                        && (termo.isEmpty() || disciplina.getNome().toLowerCase().contains(termoMinusculo)
+                        || disciplina.getCodigo().toLowerCase().contains(termoMinusculo))) {
                     modeloResultadosConsulta.addElement("Disciplina: " + disciplina.getNome()
                             + " | Código: " + disciplina.getCodigo());
                 }
@@ -430,29 +440,66 @@ public class TelaPrincipal extends JFrame {
         if ("Tudo".equals(tipo) || "Projetos".equals(tipo)) {
             for (Projeto projeto : projetos) {
                 if ((componenteSelecionado == null || projeto.getComponente() == componenteSelecionado)
-                        && (termo.isEmpty() || projeto.getTitulo().toLowerCase().contains(termo))) {
+                        && (projetoSelecionado == null || projeto == projetoSelecionado)
+                        && (termo.isEmpty() || projeto.getTitulo().toLowerCase().contains(termoMinusculo))) {
                     modeloResultadosConsulta.addElement("Projeto: " + projeto.getTitulo()
                             + " | Componente: " + nomeComponente(projeto.getComponente()));
                 }
             }
         }
-        if ("Tudo".equals(tipo) || "Tarefas".equals(tipo)) {
-            for (Tarefa tarefa : gerenciadorTarefas.listarTodas()) {
-                if ((componenteSelecionado == null || tarefa.getComponente() == componenteSelecionado)
-                        && (termo.isEmpty() || tarefa.getTitulo().toLowerCase().contains(termo))) {
-                    String projeto = tarefa.getProjeto() == null
+
+        boolean consultaTarefas = "Tudo".equals(tipo) || "Tarefas".equals(tipo)
+                || "Tarefas por status".equals(tipo)
+                || "Tarefas por prioridade".equals(tipo) || "Tarefas por prazo".equals(tipo);
+        if (consultaTarefas) {
+            List<Tarefa> tarefas = gerenciadorTarefas.listarTodas();
+            try {
+                if ("Tarefas por status".equals(tipo)) {
+                    if (termo.isEmpty()) throw new IllegalArgumentException(
+                            "Informe Pendente, Em andamento ou Concluída.");
+                    tarefas = gerenciadorTarefas.filtrarPorStatus(termo);
+                } else if ("Tarefas por prioridade".equals(tipo)) {
+                    if (termo.isEmpty()) throw new IllegalArgumentException(
+                            "Informe Baixa, Média ou Alta.");
+                    tarefas = gerenciadorTarefas.filtrarPorPrioridade(termo);
+                } else if ("Tarefas por prazo".equals(tipo)) {
+                    if (termo.isEmpty()) throw new IllegalArgumentException(
+                            "Informe a data no formato AAAA-MM-DD.");
+                    tarefas = gerenciadorTarefas.filtrarPorPrazo(LocalDate.parse(termo));
+                }
+            } catch (DateTimeParseException erro) {
+                modeloResultadosConsulta.addElement("Data inválida. Use o formato AAAA-MM-DD.");
+                return;
+            } catch (IllegalArgumentException erro) {
+                modeloResultadosConsulta.addElement(erro.getMessage());
+                return;
+            }
+
+            for (Tarefa tarefa : tarefas) {
+                boolean componenteCorreto = componenteSelecionado == null
+                        || tarefa.getComponente() == componenteSelecionado;
+                boolean projetoCorreto = projetoSelecionado == null
+                        || tarefa.getProjeto() == projetoSelecionado;
+                boolean tituloCorreto = !"Tarefas".equals(tipo)
+                        || termo.isEmpty() || tarefa.getTitulo().toLowerCase().contains(termoMinusculo);
+                if (componenteCorreto && projetoCorreto && tituloCorreto) {
+                    String nomeProjeto = tarefa.getProjeto() == null
                             ? "Sem projeto" : tarefa.getProjeto().getTitulo();
                     modeloResultadosConsulta.addElement("Tarefa: " + tarefa.getTitulo()
-                            + " | Projeto: " + projeto
+                            + " | Projeto: " + nomeProjeto
                             + " | Componente: " + nomeComponente(tarefa.getComponente())
-                            + " | Status: " + tarefa.getStatus());
+                            + " | Status: " + tarefa.getStatus()
+                            + " | Prioridade: " + tarefa.getPrioridade()
+                            + " | Prazo: " + tarefa.getPrazoEntrega());
                 }
             }
         }
+
         if ("Tudo".equals(tipo) || "Eventos".equals(tipo)) {
             for (Evento evento : eventos) {
-                if ((componenteSelecionado == null || evento.getComponente() == componenteSelecionado)
-                        && (termo.isEmpty() || evento.getTitulo().toLowerCase().contains(termo))) {
+                if (projetoSelecionado == null
+                        && (componenteSelecionado == null || evento.getComponente() == componenteSelecionado)
+                        && (termo.isEmpty() || evento.getTitulo().toLowerCase().contains(termoMinusculo))) {
                     String data = evento.getData() == null ? "Sem data" : evento.getData().toString();
                     modeloResultadosConsulta.addElement("Evento: " + evento.getTitulo()
                             + " | Tipo: " + evento.getTipo()
