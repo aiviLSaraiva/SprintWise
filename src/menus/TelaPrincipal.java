@@ -72,6 +72,8 @@ public class TelaPrincipal extends JFrame {
     private final List<Extracurricular> extracurriculares = new ArrayList<Extracurricular>();
     private final DefaultListModel<Extracurricular> modeloListaExtracurriculares = new DefaultListModel<Extracurricular>();
     private JList<Extracurricular> listaExtracurriculares;
+    private final DefaultListModel<Tarefa> modeloListaTarefasExtras = new DefaultListModel<Tarefa>();
+    private JList<Tarefa> listaTarefasExtras;
     private final DefaultListModel<Disciplina> modeloListaDisciplinas = new DefaultListModel<Disciplina>();
     private final List<Projeto> projetos = new ArrayList<Projeto>();
     private final DefaultListModel<Projeto> modeloListaProjetos = new DefaultListModel<Projeto>();
@@ -624,14 +626,33 @@ public class TelaPrincipal extends JFrame {
         listaExtracurriculares = new JList<Extracurricular>(modeloListaExtracurriculares);
         listaExtracurriculares.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         listaExtracurriculares.setFixedCellHeight(48);
-        JScrollPane rolagem = new JScrollPane(listaExtracurriculares);
-        JButton editar = new JButton("Editar");
-        JButton excluir = new JButton("Excluir");
+        JScrollPane rolagemExtras = new JScrollPane(listaExtracurriculares);
+        listaExtracurriculares.addListSelectionListener(acao -> atualizarListaTarefasExtras());
+        listaTarefasExtras = new JList<Tarefa>(modeloListaTarefasExtras);
+        listaTarefasExtras.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        JScrollPane rolagemTarefas = new JScrollPane(listaTarefasExtras);
+        JPanel listas = new JPanel(new GridLayout(2, 1, 0, 10));
+        listas.setOpaque(false);
+        JPanel blocoExtras = new JPanel(new BorderLayout(0, 5));
+        blocoExtras.setOpaque(false);
+        blocoExtras.add(new JLabel("Componentes extracurriculares"), BorderLayout.NORTH);
+        blocoExtras.add(rolagemExtras, BorderLayout.CENTER);
+        JPanel blocoTarefas = new JPanel(new BorderLayout(0, 5));
+        blocoTarefas.setOpaque(false);
+        blocoTarefas.add(new JLabel("Tarefas independentes do componente selecionado"), BorderLayout.NORTH);
+        blocoTarefas.add(rolagemTarefas, BorderLayout.CENTER);
+        listas.add(blocoExtras);
+        listas.add(blocoTarefas);
+
+        JButton editar = new JButton("Editar atividade");
+        JButton excluir = new JButton("Excluir atividade");
+        JButton adicionarTarefa = new JButton("Adicionar tarefa");
+        JButton editarTarefa = new JButton("Editar tarefa");
+        JButton excluirTarefa = new JButton("Excluir tarefa");
         editar.addActionListener(acao -> {
             Extracurricular selecionada = listaExtracurriculares.getSelectedValue();
-            if (selecionada == null) {
-                JOptionPane.showMessageDialog(this, "Selecione uma atividade para editar.");
-            } else abrirFormularioExtracurricular(selecionada);
+            if (selecionada == null) JOptionPane.showMessageDialog(this, "Selecione uma atividade para editar.");
+            else abrirFormularioExtracurricular(selecionada);
         });
         excluir.addActionListener(acao -> {
             Extracurricular selecionada = listaExtracurriculares.getSelectedValue();
@@ -647,12 +668,41 @@ public class TelaPrincipal extends JFrame {
                 JOptionPane.showMessageDialog(this, erro.getMessage(), "Não foi possível excluir", JOptionPane.WARNING_MESSAGE);
             }
         });
-        JPanel acoes = new JPanel(new GridLayout(1, 2, 10, 0));
+        adicionarTarefa.addActionListener(acao -> abrirFormularioTarefaExtra(null));
+        editarTarefa.addActionListener(acao -> {
+            Tarefa selecionada = listaTarefasExtras.getSelectedValue();
+            if (selecionada == null) JOptionPane.showMessageDialog(this, "Selecione uma tarefa para editar.");
+            else abrirFormularioTarefaExtra(selecionada);
+        });
+        excluirTarefa.addActionListener(acao -> {
+            Tarefa selecionada = listaTarefasExtras.getSelectedValue();
+            if (selecionada == null) {
+                JOptionPane.showMessageDialog(this, "Selecione uma tarefa para excluir.");
+                return;
+            }
+            try {
+                gerenciadorTarefas.remover(selecionada);
+                atualizarListaTarefasExtras();
+                salvarDados();
+            } catch (IllegalArgumentException erro) {
+                JOptionPane.showMessageDialog(this, erro.getMessage(), "Não foi possível excluir", JOptionPane.WARNING_MESSAGE);
+            }
+        });
+        JPanel acoesExtras = new JPanel(new GridLayout(1, 2, 10, 0));
+        acoesExtras.setOpaque(false);
+        acoesExtras.add(editar);
+        acoesExtras.add(excluir);
+        JPanel acoesTarefas = new JPanel(new GridLayout(1, 3, 10, 0));
+        acoesTarefas.setOpaque(false);
+        acoesTarefas.add(adicionarTarefa);
+        acoesTarefas.add(editarTarefa);
+        acoesTarefas.add(excluirTarefa);
+        JPanel acoes = new JPanel(new GridLayout(2, 1, 0, 6));
         acoes.setOpaque(false);
-        acoes.add(editar);
-        acoes.add(excluir);
+        acoes.add(acoesExtras);
+        acoes.add(acoesTarefas);
         painel.add(topo, BorderLayout.NORTH);
-        painel.add(rolagem, BorderLayout.CENTER);
+        painel.add(listas, BorderLayout.CENTER);
         painel.add(acoes, BorderLayout.SOUTH);
         atualizarListaExtracurriculares();
         return painel;
@@ -686,6 +736,66 @@ public class TelaPrincipal extends JFrame {
     private void atualizarListaExtracurriculares() {
         modeloListaExtracurriculares.clear();
         for (Extracurricular atividade : extracurriculares) modeloListaExtracurriculares.addElement(atividade);
+    }
+
+    private void atualizarListaTarefasExtras() {
+        modeloListaTarefasExtras.clear();
+        Extracurricular selecionada = listaExtracurriculares.getSelectedValue();
+        if (selecionada == null) return;
+        for (Tarefa tarefa : gerenciadorTarefas.filtrarPorComponente(selecionada)) {
+            modeloListaTarefasExtras.addElement(tarefa);
+        }
+    }
+
+    private void abrirFormularioTarefaExtra(Tarefa tarefa) {
+        Extracurricular componente = listaExtracurriculares.getSelectedValue();
+        if (componente == null) {
+            JOptionPane.showMessageDialog(this, "Selecione uma atividade extracurricular primeiro.");
+            return;
+        }
+        JTextField titulo = new JTextField(tarefa == null ? "" : tarefa.getTitulo(), 20);
+        JTextField descricao = new JTextField(tarefa == null ? "" : tarefa.getDescricao(), 20);
+        JTextField prazo = new JTextField(tarefa == null ? "" : tarefa.getPrazoEntrega().toString(), 20);
+        JComboBox<String> prioridade = new JComboBox<String>(new String[] {"Baixa", "Média", "Alta"});
+        JComboBox<String> status = new JComboBox<String>(new String[] {"Pendente", "Em andamento", "Concluída"});
+        if (tarefa != null) {
+            prioridade.setSelectedItem(tarefa.getPrioridade());
+            status.setSelectedItem(tarefa.getStatus());
+        }
+        JPanel formulario = new JPanel(new GridLayout(0, 2, 8, 10));
+        formulario.add(new JLabel("Título:"));
+        formulario.add(titulo);
+        formulario.add(new JLabel("Descrição:"));
+        formulario.add(descricao);
+        formulario.add(new JLabel("Prazo (AAAA-MM-DD):"));
+        formulario.add(prazo);
+        formulario.add(new JLabel("Prioridade:"));
+        formulario.add(prioridade);
+        formulario.add(new JLabel("Status:"));
+        formulario.add(status);
+        int resposta = JOptionPane.showConfirmDialog(this, formulario,
+                tarefa == null ? "Nova tarefa extracurricular" : "Editar tarefa extracurricular",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (resposta != JOptionPane.OK_OPTION) return;
+        try {
+            LocalDate data = LocalDate.parse(prazo.getText().trim());
+            if (tarefa == null) {
+                Tarefa nova = new Tarefa(titulo.getText().trim(), descricao.getText().trim(),
+                        data, (String) prioridade.getSelectedItem(), (String) status.getSelectedItem(),
+                        componente, null);
+                gerenciadorTarefas.cadastrar(nova);
+            } else {
+                gerenciadorTarefas.editar(tarefa, titulo.getText().trim(), descricao.getText().trim(),
+                        data, (String) prioridade.getSelectedItem(), (String) status.getSelectedItem());
+            }
+            atualizarListaTarefasExtras();
+            salvarDados();
+        } catch (DateTimeParseException erro) {
+            JOptionPane.showMessageDialog(this, "Digite a data no formato AAAA-MM-DD.",
+                    "Data inválida", JOptionPane.WARNING_MESSAGE);
+        } catch (IllegalArgumentException erro) {
+            JOptionPane.showMessageDialog(this, erro.getMessage(), "Não foi possível salvar", JOptionPane.WARNING_MESSAGE);
+        }
     }
 
     private JPanel criarTelaProjetosTarefas() {
