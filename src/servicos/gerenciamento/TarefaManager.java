@@ -87,6 +87,16 @@ public class TarefaManager {
         return projeto.listarTarefas();
     }
 
+    public Tarefa buscar(String titulo, Projeto projeto, Componente componente) {
+        if (titulo == null || titulo.isBlank()) throw new IllegalArgumentException("Informe o título da tarefa.");
+        for (Tarefa tarefa : listarTodas()) {
+            if (tarefa.getTitulo().equalsIgnoreCase(titulo)
+                    && tarefa.getProjeto() == projeto
+                    && tarefa.getComponente() == componente) return tarefa;
+        }
+        throw new IllegalArgumentException("Tarefa não encontrada.");
+    }
+
     public List<Tarefa> listarTodas() {
         List<Tarefa> resultado = new ArrayList<>(tarefasIndependentes);
         for (Projeto projeto : projetos) {
