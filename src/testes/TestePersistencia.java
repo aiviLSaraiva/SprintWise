@@ -4,6 +4,8 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import modelo.Disciplina;
 import modelo.Componente;
@@ -56,8 +58,16 @@ public class TestePersistencia {
         List<Extracurricular> extracurriculares = new ArrayList<>();
         extracurriculares.add(extracurricular);
 
-        GerenciadorArquivos.salvar(new DadosProjeto(disciplinas, projetos, eventos, extracurriculares));
-        DadosProjeto dadosCarregados = GerenciadorArquivos.carregar();
+        Path pastaTeste = Files.createTempDirectory("sprintwise-teste-");
+        java.io.File arquivoTeste = pastaTeste.resolve("sprintwise.dat").toFile();
+
+        if (GerenciadorArquivos.carregar(arquivoTeste) != null) {
+            throw new AssertionError("Um arquivo inexistente deveria retornar null.");
+        }
+
+        GerenciadorArquivos.salvar(
+                new DadosProjeto(disciplinas, projetos, eventos, extracurriculares), arquivoTeste);
+        DadosProjeto dadosCarregados = GerenciadorArquivos.carregar(arquivoTeste);
 
         if (dadosCarregados == null
                 || dadosCarregados.getDisciplinas().size() != 1
@@ -104,6 +114,8 @@ public class TestePersistencia {
             throw new AssertionError("As associações não foram preservadas.");
         }
 
+        Files.deleteIfExists(arquivoTeste.toPath());
+        Files.deleteIfExists(pastaTeste);
         System.out.println("Teste de persistência aprovado.");
     }
 }
