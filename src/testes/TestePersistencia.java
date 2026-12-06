@@ -104,6 +104,20 @@ public class TestePersistencia {
             throw new AssertionError("As tarefas independentes não foram recuperadas.");
         }
 
+        Tarefa tarefaExtraCarregada = tarefasCarregadas.filtrarPorComponente(extraCarregado).get(0);
+        tarefasCarregadas.editar(tarefaExtraCarregada, "Ler artigo atualizado",
+                "Leitura revisada", LocalDate.of(2027, 1, 13), "Média", "Em andamento");
+        if (!tarefaExtraCarregada.getTitulo().equals("Ler artigo atualizado")
+                || !tarefaExtraCarregada.getStatus().equals("Em andamento")) {
+            throw new AssertionError("A tarefa extracurricular recuperada não pôde ser editada.");
+        }
+
+        tarefasCarregadas.remover(tarefaExtraCarregada);
+        if (extraCarregado.getAtividades().contains(tarefaExtraCarregada)
+                || tarefasCarregadas.listarTodas().size() != 1) {
+            throw new AssertionError("A tarefa extracurricular recuperada não pôde ser removida.");
+        }
+
         if (projetoCarregado.getDisciplina() != disciplinaCarregada
                 || tarefaCarregada.getProjeto() != projetoCarregado
                 || tarefaCarregada.getDisciplina() != disciplinaCarregada
