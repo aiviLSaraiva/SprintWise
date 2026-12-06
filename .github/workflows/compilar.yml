@@ -3,7 +3,11 @@ name: Compilar projeto
 on:
   push:
     branches:
+      - main
+      - marilia
+      - amanda
       - livia
+      - integracao-final
   pull_request:
     branches:
       - main
@@ -20,7 +24,7 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Compilar arquivos Java
-        run: javac -d out $(find src -name "*.java")
+        run: javac -encoding UTF-8 -d out $(find src -name "*.java")
       - name: Testar salvamento e carregamento
         run: java -cp out testes.TestePersistencia
       - name: Testar progresso e risco
