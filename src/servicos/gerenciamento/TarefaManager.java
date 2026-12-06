@@ -10,11 +10,17 @@ import modelo.Tarefa;
 
 public class TarefaManager {
     private final List<Projeto> projetos;
+    private final List<Componente> componentes;
     private final List<Tarefa> tarefasIndependentes;
 
     public TarefaManager(List<Projeto> projetos) {
-        if (projetos == null) throw new IllegalArgumentException("A lista de projetos não pode ser nula.");
+        this(projetos, new ArrayList<Componente>());
+    }
+
+    public TarefaManager(List<Projeto> projetos, List<Componente> componentes) {
+        if (projetos == null || componentes == null) throw new IllegalArgumentException("As listas não podem ser nulas.");
         this.projetos = projetos;
+        this.componentes = componentes;
         this.tarefasIndependentes = new ArrayList<>();
     }
 
@@ -83,7 +89,18 @@ public class TarefaManager {
 
     public List<Tarefa> listarTodas() {
         List<Tarefa> resultado = new ArrayList<>(tarefasIndependentes);
-        for (Projeto projeto : projetos) resultado.addAll(projeto.listarTarefas());
+        for (Projeto projeto : projetos) {
+            for (Tarefa tarefa : projeto.listarTarefas()) {
+                if (!resultado.contains(tarefa)) resultado.add(tarefa);
+            }
+        }
+        for (Componente componente : componentes) {
+            for (modelo.Atividade atividade : componente.getAtividades()) {
+                if (atividade instanceof Tarefa && !resultado.contains(atividade)) {
+                    resultado.add((Tarefa) atividade);
+                }
+            }
+        }
         return List.copyOf(resultado);
     }
 
