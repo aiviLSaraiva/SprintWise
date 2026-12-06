@@ -1,6 +1,6 @@
 # Organização do SprintWise
 
-Este documento mostra onde cada parte do projeto deve ficar. A ideia é manter uma estrutura simples, separada por responsabilidade.
+Este documento apresenta a estrutura atual do projeto SprintWise e a responsabilidade de cada pacote.
 
 ## Estrutura de pastas
 
@@ -8,34 +8,61 @@ Este documento mostra onde cada parte do projeto deve ficar. A ideia é manter u
 SprintWise/
 ├── src/
 │   ├── classes/
+│   │   └── modelo/
 │   ├── servicos/
+│   │   ├── gerenciamento/
+│   │   └── excecoes/
 │   ├── menus/
-│   └── persistencia/
-├── testes/
+│   ├── persistencia/
+│   └── testes/
 ├── data/
 ├── docs/
+├── .github/
+│   └── workflows/
+│       └── compilar.yml
 ├── README.md
 └── .gitignore
 ```
 
-## O que fica em cada pasta?
+## Responsabilidade de cada pacote
 
-- **src/classes:** classes que representam as informações do sistema, como Disciplina, Projeto, Tarefa e Evento.
-- **src/servicos:** regras e operações do programa, como validar datas, calcular progresso e identificar atrasos.
-- **src/menus:** menus e mensagens usados para interagir com o programa pelo terminal.
-- **src/persistencia:** código que salva e carrega as informações em arquivos.
-- **testes:** códigos usados para verificar se as funcionalidades estão funcionando.
-- **data:** arquivos com os dados salvos pelo SprintWise.
-- **docs:** documentos de organização, arquitetura, testes e uso do GitHub.
+- **src/classes/modelo:** contém as classes que representam os elementos do sistema, como `Atividade`, `Componente`, `Disciplina`, `Extracurricular`, `Projeto`, `Tarefa`, `Evento` e `Prova`.
+- **src/servicos/gerenciamento:** contém as classes responsáveis pelas operações de cadastro, consulta, edição, remoção e filtragem dos elementos do sistema.
+- **src/servicos/excecoes:** contém as exceções personalizadas utilizadas para tratar situações inválidas e violações das regras de negócio.
+- **src/menus:** destinado às classes responsáveis pela interação com o usuário.
+- **src/persistencia:** destinado às funcionalidades de armazenamento e recuperação de dados.
+- **src/testes:** contém classes utilizadas para testar as funcionalidades implementadas.
+- **data:** destinado aos arquivos de armazenamento dos dados.
+- **docs:** reúne a documentação do projeto.
+- **.github/workflows:** contém os fluxos automatizados do GitHub Actions, incluindo a compilação e execução dos testes.
 
-## Como as partes se relacionam?
+## Organização dos pacotes Java
 
-Os menus recebem as escolhas de quem usa o programa e chamam os serviços necessários. Os serviços aplicam as regras do sistema e trabalham com as classes. Quando for necessário guardar ou recuperar informações, os serviços ou a parte responsável chamam a persistência.
+Os arquivos devem declarar o pacote correspondente à sua organização lógica.
+
+Exemplos:
+
+- Classes de modelo utilizam `package modelo;`.
+- Classes de gerenciamento utilizam `package gerenciamento;`.
+- Exceções utilizam `package excecoes;`.
+- Testes utilizam `package testes;`.
+
+A estrutura de diretórios e os pacotes são organizados para permitir a compilação conjunta dos arquivos Java.
 
 ## Tecnologias
 
-A proposta prevê Java, armazenamento local em arquivos e menus no terminal. A versão do Java e o formato dos arquivos ainda serão definidos pela equipe.
+- Linguagem: Java.
+- Versão utilizada na compilação automatizada: Java 17.
+- Controle de versão: Git e GitHub.
+- Integração contínua: GitHub Actions.
 
-## Atenção ao Java
+## Compilação e testes
 
-Os nomes das pastas de código devem combinar com os nomes dos pacotes declarados nos arquivos Java. Por exemplo, um arquivo dentro de `src/classes` deverá usar o pacote `classes`. Se a equipe decidir usar uma ferramenta de compilação ou uma estrutura diferente, esta organização poderá ser adaptada.
+O projeto possui um fluxo automatizado no GitHub Actions que:
+
+1. Baixa o código do repositório.
+2. Configura o ambiente Java 17.
+3. Compila os arquivos Java presentes em `src`.
+4. Executa a classe `testes.TesteRF01RF02`.
+
+O fluxo é executado após alterações na branch `main` e em solicitações de integração direcionadas a ela.
