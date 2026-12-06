@@ -28,3 +28,6 @@ jobs:
 
       - name: Executar testes RF01 e RF02
         run: java -cp out testes.TesteRF01RF02
+
+      - name: Executar testes RF03 e RF04
+        run: java -cp out testes.TesteRF03RF04
