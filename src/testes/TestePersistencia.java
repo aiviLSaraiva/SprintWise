@@ -7,6 +7,7 @@ import java.util.List;
 
 import modelo.Disciplina;
 import modelo.Evento;
+import modelo.Extracurricular;
 import modelo.Projeto;
 import modelo.Prova;
 import modelo.Tarefa;
@@ -46,14 +47,21 @@ public class TestePersistencia {
         List<Evento> eventos = new ArrayList<>();
         eventos.add(evento);
         eventos.add(prova);
+        Extracurricular extracurricular = new Extracurricular("Pesquisa", "Atividade acadêmica");
+        Tarefa tarefaExtra = new Tarefa("Ler artigo", "Estudo",
+                LocalDate.of(2027, 1, 12), "Baixa", "Pendente", extracurricular, null);
+        extracurricular.adicionarAtividade(tarefaExtra);
+        List<Extracurricular> extracurriculares = new ArrayList<>();
+        extracurriculares.add(extracurricular);
 
-        GerenciadorArquivos.salvar(new DadosProjeto(disciplinas, projetos, eventos));
+        GerenciadorArquivos.salvar(new DadosProjeto(disciplinas, projetos, eventos, extracurriculares));
         DadosProjeto dadosCarregados = GerenciadorArquivos.carregar();
 
         if (dadosCarregados == null
                 || dadosCarregados.getDisciplinas().size() != 1
                 || dadosCarregados.getProjetos().size() != 1
-                || dadosCarregados.getEventos().size() != 2) {
+                || dadosCarregados.getEventos().size() != 2
+                || dadosCarregados.getExtracurriculares().size() != 1) {
             throw new AssertionError("As listas não foram salvas corretamente.");
         }
 
@@ -62,10 +70,17 @@ public class TestePersistencia {
         Tarefa tarefaCarregada = projetoCarregado.listarTarefas().get(0);
         Evento eventoCarregado = dadosCarregados.getEventos().get(0);
         Evento provaCarregada = dadosCarregados.getEventos().get(1);
+        Extracurricular extraCarregado = dadosCarregados.getExtracurriculares().get(0);
 
         if (!(provaCarregada instanceof Prova)
                 || !((Prova) provaCarregada).getConteudo().equals("Herança e polimorfismo")) {
             throw new AssertionError("Os dados da prova não foram preservados.");
+        }
+
+        if (extraCarregado.getAtividades().size() != 1
+                || !(extraCarregado.getAtividades().get(0) instanceof Tarefa)
+                || ((Tarefa) extraCarregado.getAtividades().get(0)).getComponente() != extraCarregado) {
+            throw new AssertionError("A associação extracurricular não foi preservada.");
         }
 
         if (projetoCarregado.getDisciplina() != disciplinaCarregada
