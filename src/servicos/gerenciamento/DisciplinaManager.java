@@ -35,10 +35,18 @@ public class DisciplinaManager {
         disciplina.setCodigo(codigo);
     }
 
+    public Disciplina buscar(String codigo) {
+        if (codigo == null || codigo.isBlank()) throw new IllegalArgumentException("Informe o código da disciplina.");
+        for (Disciplina disciplina : disciplinas) {
+            if (disciplina.getCodigo().equalsIgnoreCase(codigo)) return disciplina;
+        }
+        throw new IllegalArgumentException("Disciplina não encontrada.");
+    }
+
     public void remover(Disciplina disciplina) {
         if (!disciplinas.contains(disciplina)) throw new IllegalArgumentException("Disciplina não encontrada.");
         if (!disciplina.getAtividades().isEmpty()) {
-            throw new IllegalArgumentException("Remova os projetos e eventos vinculados antes de excluir a disciplina.");
+            throw new IllegalArgumentException("Remova as atividades vinculadas antes de excluir a disciplina.");
         }
         disciplinas.remove(disciplina);
     }
