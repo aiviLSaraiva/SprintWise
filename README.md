@@ -14,9 +14,9 @@ O SprintWise é um programa para ajudar a organizar as atividades da faculdade, 
 - Cadastro, edição e exclusão de disciplinas.
 - Cadastro de projetos e tarefas, incluindo tarefas independentes vinculadas a componentes, com prazos, prioridades e status.
 - Registro de provas, seminários, apresentações, aulas práticas e outros eventos acadêmicos.
-- Consultas de disciplinas, projetos e tarefas.
+- Consultas de disciplinas, projetos, tarefas e eventos, com filtro por componente.
 - Painel com tarefas pendentes, atrasadas, próximos prazos, eventos e andamento dos projetos.
-- Análise do progresso e do risco dos projetos.
+- Análise do progresso e do risco dos projetos, com percentual de conclusão exibido em cada projeto.
 - Salvamento e carregamento dos dados em arquivo local.
 
 ## Pastas
