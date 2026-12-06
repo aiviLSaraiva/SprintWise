@@ -12,6 +12,8 @@ import gerenciamento.TarefaManager;
 import modelo.Disciplina;
 import modelo.Evento;
 import modelo.Projeto;
+import modelo.Prova;
+import modelo.TipoEvento;
 import modelo.Tarefa;
 
 public class TesteGerenciadores {
@@ -49,12 +51,18 @@ public class TesteGerenciadores {
         Evento evento = new Evento("Apresentação", "Entrega do projeto",
                 hoje.plusDays(3), LocalTime.of(10, 0), poo);
         eventosManager.cadastrar(evento);
-        if (eventosManager.listarProximos(hoje, 5).size() != 1) {
-            throw new AssertionError("Consulta de próximos eventos falhou.");
+        Prova prova = new Prova("Prova de POO", "Avaliação",
+                hoje.plusDays(2), LocalTime.of(8, 0), poo, "Herança");
+        eventosManager.cadastrar(prova);
+        if (eventosManager.listarProximos(hoje, 5).size() != 2
+                || eventosManager.listarPorTipo(TipoEvento.PROVA).size() != 1
+                || eventosManager.listarPorDisciplina(poo).size() != 2) {
+            throw new AssertionError("Consultas de eventos falharam.");
         }
         eventosManager.editar(evento, "Apresentação final", "Entrega final",
                 hoje.plusDays(4), LocalTime.of(11, 0));
         eventosManager.remover(evento);
+        eventosManager.remover(prova);
 
         tarefasManager.remover(projeto, tarefa);
         if (!projeto.listarTarefas().isEmpty() || poo.getAtividades().contains(tarefa)) {
