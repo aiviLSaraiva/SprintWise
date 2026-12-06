@@ -2,7 +2,7 @@ package gerenciamento;
 
 import java.time.LocalDate;
 import java.util.List;
-import modelo.Disciplina;
+import modelo.Componente;
 import modelo.Projeto;
 import modelo.Tarefa;
 
@@ -15,14 +15,13 @@ public class ProjetoManager {
     }
 
     public void cadastrar(Projeto projeto) {
-        if (projeto == null || projeto.getDisciplina() == null) {
-            throw new IllegalArgumentException("O projeto e sua disciplina são obrigatórios.");
-        }
+        if (projeto == null) throw new IllegalArgumentException("O projeto não pode ser nulo.");
         validarTitulo(projeto.getTitulo());
         validarPrazo(projeto.getPrazoFinal(), projeto.getDataCriacao());
         verificarTitulo(projeto, projeto.getTitulo());
+        Componente componente = projeto.getComponente();
+        if (componente != null) componente.adicionarAtividade(projeto);
         projetos.add(projeto);
-        projeto.getDisciplina().adicionarAtividade(projeto);
     }
 
     public void editar(Projeto projeto, String titulo, String descricao, LocalDate prazoFinal) {
@@ -35,25 +34,26 @@ public class ProjetoManager {
                 throw new IllegalArgumentException("O prazo final não pode ser anterior ao prazo de uma tarefa.");
             }
         }
-        projeto.setTitulo(titulo);
+        Componente componente = projeto.getComponente();
+        if (componente != null) componente.alterarTituloAtividade(projeto, titulo);
+        else projeto.setTitulo(titulo);
         projeto.setDescricao(descricao);
         projeto.setPrazoFinal(prazoFinal);
     }
 
     public void remover(Projeto projeto) {
-        if (!projetos.remove(projeto)) throw new IllegalArgumentException("Projeto não encontrado.");
-        Disciplina disciplina = projeto.getDisciplina();
+        if (!projetos.contains(projeto)) throw new IllegalArgumentException("Projeto não encontrado.");
+        Componente componente = projeto.getComponente();
         List<Tarefa> tarefas = List.copyOf(projeto.listarTarefas());
         for (Tarefa tarefa : tarefas) {
-            disciplina.removerAtividade(tarefa);
             projeto.removerTarefa(tarefa);
+            if (componente != null) componente.removerAtividade(tarefa);
         }
-        disciplina.removerAtividade(projeto);
+        if (componente != null) componente.removerAtividade(projeto);
+        projetos.remove(projeto);
     }
 
-    public List<Projeto> listar() {
-        return List.copyOf(projetos);
-    }
+    public List<Projeto> listar() { return List.copyOf(projetos); }
 
     private void verificarTitulo(Projeto projeto, String titulo) {
         for (Projeto atual : projetos) {
