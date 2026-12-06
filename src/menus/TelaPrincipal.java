@@ -895,7 +895,11 @@ public class TelaPrincipal extends JFrame {
             JLabel nome = new JLabel(projeto.getTitulo());
             nome.setFont(new Font("SansSerif", Font.BOLD, 13));
             nome.setForeground(TEXTO);
+            int totalTarefas = projeto.listarTarefas().size();
+            int concluidas = new AnalisadorProgresso().tarefasConcluidas(projeto);
+            int percentual = (int) new AnalisadorProgresso().percentualConclusao(projeto);
             JLabel detalhes = new JLabel("Prazo: " + projeto.getPrazoFinal()
+                    + " | Progresso: " + percentual + "% (" + concluidas + "/" + totalTarefas + ")"
                     + " | " + nomeComponente(projeto.getComponente()));
             detalhes.setFont(new Font("SansSerif", Font.PLAIN, 11));
             detalhes.setForeground(TEXTO_SECUNDARIO);
@@ -1138,6 +1142,7 @@ public class TelaPrincipal extends JFrame {
                             (String) campoStatus.getSelectedItem());
                 }
                 atualizarListaTarefas();
+                if (listaProjetos != null) listaProjetos.repaint();
                 salvarDados();
             } catch (DateTimeParseException erro) {
                 JOptionPane.showMessageDialog(this,
@@ -1173,6 +1178,7 @@ public class TelaPrincipal extends JFrame {
         if (resposta == JOptionPane.YES_OPTION) {
             gerenciadorTarefas.remover(projeto, tarefa);
             atualizarListaTarefas();
+            listaProjetos.repaint();
             salvarDados();
         }
     }
