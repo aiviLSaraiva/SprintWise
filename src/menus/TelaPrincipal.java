@@ -1122,8 +1122,8 @@ public class TelaPrincipal extends JFrame {
             String descricao = campoDescricao.getText().trim();
             String prazo = campoPrazo.getText().trim();
 
-            if (titulo.isEmpty() || descricao.isEmpty() || prazo.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Preencha todos os campos da tarefa.",
+            if (titulo.isEmpty() || prazo.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Preencha o título e o prazo da tarefa.",
                         "Campos obrigatórios", JOptionPane.WARNING_MESSAGE);
                 return;
             }
@@ -1325,9 +1325,9 @@ public class TelaPrincipal extends JFrame {
             String descricao = campoDescricao.getText().trim();
             String data = campoData.getText().trim();
             String hora = campoHora.getText().trim();
-            if (titulo.isEmpty() || descricao.isEmpty()) {
+            if (titulo.isEmpty()) {
                 JOptionPane.showMessageDialog(this,
-                        "Preencha o título e a descrição do evento.",
+                        "Preencha o título do evento.",
                         "Campos obrigatórios", JOptionPane.WARNING_MESSAGE);
                 return;
             }
