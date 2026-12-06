@@ -7,13 +7,13 @@ Este documento apresenta a estrutura atual do projeto SprintWise e a responsabil
 ```text
 SprintWise/
 ├── src/
-│   ├── classes/
-│   │   └── modelo/
-│   ├── servicos/
-│   │   ├── gerenciamento/
-│   │   └── excecoes/
 │   ├── menus/
+│   │   └── TelaPrincipal.java
+│   ├── modelo/
 │   ├── persistencia/
+│   ├── servicos/
+│   │   ├── analise/
+│   │   └── gerenciamento/
 │   └── testes/
 ├── data/
 ├── docs/
@@ -26,43 +26,51 @@ SprintWise/
 
 ## Responsabilidade de cada pacote
 
-- **src/classes/modelo:** contém as classes que representam os elementos do sistema, como `Atividade`, `Componente`, `Disciplina`, `Extracurricular`, `Projeto`, `Tarefa`, `Evento` e `Prova`.
-- **src/servicos/gerenciamento:** contém as classes responsáveis pelas operações de cadastro, consulta, edição, remoção e filtragem dos elementos do sistema.
-- **src/servicos/excecoes:** contém as exceções personalizadas utilizadas para tratar situações inválidas e violações das regras de negócio.
-- **src/menus:** destinado às classes responsáveis pela interação com o usuário.
-- **src/persistencia:** destinado às funcionalidades de armazenamento e recuperação de dados.
-- **src/testes:** contém classes utilizadas para testar as funcionalidades implementadas.
-- **data:** destinado aos arquivos de armazenamento dos dados.
+- **src/menus:** contém a interface gráfica principal, construída com Java Swing.
+- **src/modelo:** reúne as classes que representam disciplinas, projetos, tarefas, eventos, provas e atividades extracurriculares.
+- **src/persistencia:** contém as classes responsáveis por salvar e carregar os dados do projeto em arquivos locais.
+- **src/servicos/gerenciamento:** reúne as operações de cadastro, consulta, edição, remoção e filtragem.
+- **src/servicos/analise:** calcula o progresso dos projetos e identifica tarefas atrasadas e níveis de risco.
+- **src/testes:** contém testes automatizados dos gerenciadores, da análise e da persistência.
+- **data:** pasta destinada aos arquivos de dados gerados durante o uso do programa.
 - **docs:** reúne a documentação do projeto.
-- **.github/workflows:** contém os fluxos automatizados do GitHub Actions, incluindo a compilação e execução dos testes.
+- **.github/workflows:** contém a configuração de compilação e testes automáticos do GitHub Actions.
 
 ## Organização dos pacotes Java
 
-Os arquivos devem declarar o pacote correspondente à sua organização lógica.
+Os arquivos declaram os pacotes correspondentes à sua organização lógica:
 
-Exemplos:
+- Classes do modelo: `package modelo;`
+- Gerenciadores: `package gerenciamento;`
+- Análise: `package analise;`
+- Persistência: `package persistencia;`
+- Interface: `package menus;`
+- Testes: `package testes;`
 
-- Classes de modelo utilizam `package modelo;`.
-- Classes de gerenciamento utilizam `package gerenciamento;`.
-- Exceções utilizam `package excecoes;`.
-- Testes utilizam `package testes;`.
-
-A estrutura de diretórios e os pacotes são organizados para permitir a compilação conjunta dos arquivos Java.
+A compilação reúne os arquivos Java de `src` em conjunto.
 
 ## Tecnologias
 
 - Linguagem: Java.
+- Interface gráfica: Java Swing.
+- Persistência: arquivos locais.
 - Versão utilizada na compilação automatizada: Java 17.
 - Controle de versão: Git e GitHub.
 - Integração contínua: GitHub Actions.
 
-## Compilação e testes
+## Compilação, execução e testes
 
-O projeto possui um fluxo automatizado no GitHub Actions que:
+Para compilar localmente a partir da pasta principal do projeto:
 
-1. Baixa o código do repositório.
-2. Configura o ambiente Java 17.
-3. Compila os arquivos Java presentes em `src`.
-4. Executa a classe `testes.TesteRF01RF02`.
+```bash
+mkdir -p out
+javac -encoding UTF-8 -d out $(find src -name "*.java")
+```
 
-O fluxo é executado após alterações na branch `main` e em solicitações de integração direcionadas a ela.
+Para iniciar a interface:
+
+```bash
+java -cp out menus.TelaPrincipal
+```
+
+O GitHub Actions compila os arquivos Java e executa os testes de persistência, análise de progresso e risco e gerenciadores. O fluxo também é executado em solicitações de integração direcionadas à branch `main`.
