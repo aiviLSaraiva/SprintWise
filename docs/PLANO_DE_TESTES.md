@@ -35,7 +35,8 @@ Esta lista registra as verificações realizadas no programa. Os testes automati
 - [x] Salvar disciplinas, projetos, tarefas, eventos e atividades extracurriculares.
 - [x] Fechar e abrir o programa e conferir se os dados continuam salvos.
 - [x] Conferir se as ligações entre os dados foram mantidas.
-- [ ] Conferir o comportamento quando houver erro ao ler ou salvar um arquivo.
+- [x] Testes automatizados detectam erros ao ler um arquivo corrompido e ao salvar em um destino inválido.
+- [ ] Mostrar uma mensagem compreensível quando houver erro ao ler ou salvar um arquivo.
 
 ## Interface e consultas
 
@@ -54,5 +55,4 @@ O GitHub Actions compila o projeto e executa:
 - `testes.TesteAnalise`
 - `testes.TesteGerenciadores`
 
-O fluxo mais recente da integração concluiu a compilação e os três conjuntos de testes com sucesso.
-
+A execução local mais recente confirmou a compilação e a aprovação dos três conjuntos de testes. O teste de persistência também verifica o tratamento de erros de leitura e gravação.
