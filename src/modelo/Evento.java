@@ -7,16 +7,15 @@ public class Evento extends Atividade {
     private static final long serialVersionUID = 1L;
     private LocalDate data;
     private LocalTime hora;
-    private Disciplina disciplina;
     private TipoEvento tipo;
 
-    public Evento(String titulo, String descricao, LocalDate data, LocalTime hora, Disciplina disciplina) {
-        this(titulo, descricao, data, hora, disciplina, TipoEvento.OUTROS);
+    public Evento(String titulo, String descricao, LocalDate data, LocalTime hora, Componente componente) {
+        this(titulo, descricao, data, hora, componente, TipoEvento.OUTROS);
     }
 
     public Evento(String titulo, String descricao, LocalDate data, LocalTime hora,
-                  Disciplina disciplina, TipoEvento tipo) {
-        super(titulo, descricao);
+                  Componente componente, TipoEvento tipo) {
+        super(titulo, descricao, componente);
         validarDataHora(data, hora);
         if (tipo == null) throw new IllegalArgumentException("O tipo do evento não pode ser nulo.");
         if (tipo == TipoEvento.PROVA && !(this instanceof Prova)) {
@@ -24,13 +23,14 @@ public class Evento extends Atividade {
         }
         this.data = data;
         this.hora = hora;
-        this.disciplina = disciplina;
         this.tipo = tipo;
     }
 
     public LocalDate getData() { return data; }
     public LocalTime getHora() { return hora; }
-    public Disciplina getDisciplina() { return disciplina; }
+    public Disciplina getDisciplina() {
+        return getComponente() instanceof Disciplina ? (Disciplina) getComponente() : null;
+    }
 
     public TipoEvento getTipo() {
         if (tipo == null) return this instanceof Prova ? TipoEvento.PROVA : TipoEvento.OUTROS;
@@ -48,9 +48,7 @@ public class Evento extends Atividade {
     }
 
     private void validarDataHora(LocalDate data, LocalTime hora) {
-        if (data == null && hora != null) {
-            throw new IllegalArgumentException("Informe uma data antes de definir o horário.");
-        }
+        if (data == null && hora != null) throw new IllegalArgumentException("Informe uma data antes de definir o horário.");
     }
 
     @Override
