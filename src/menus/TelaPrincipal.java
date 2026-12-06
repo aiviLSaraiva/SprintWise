@@ -83,7 +83,7 @@ public class TelaPrincipal extends JFrame {
     private final DisciplinaManager gerenciadorDisciplinas = new DisciplinaManager(disciplinas);
     private final ProjetoManager gerenciadorProjetos = new ProjetoManager(projetos);
     private final TarefaManager gerenciadorTarefas = new TarefaManager(projetos, componentes);
-    private final EventoManager gerenciadorEventos = new EventoManager(eventos);
+    private final EventoManager gerenciadorEventos = new EventoManager(eventos, componentes);
     private final ExtracurricularManager gerenciadorExtracurriculares = new ExtracurricularManager(extracurriculares);
     private final DefaultListModel<Evento> modeloListaEventos = new DefaultListModel<Evento>();
     private JList<Evento> listaEventos;
@@ -965,7 +965,7 @@ public class TelaPrincipal extends JFrame {
         formulario.add(campoDescricao);
         formulario.add(new JLabel("Prazo final (AAAA-MM-DD):"));
         formulario.add(campoPrazo);
-        formulario.add(new JLabel("Componente (opcional):"));
+        formulario.add(new JLabel("Disciplina ou atividade:"));
         formulario.add(campoComponente);
 
         int resposta = JOptionPane.showConfirmDialog(this, formulario,
