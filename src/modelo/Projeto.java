@@ -9,19 +9,19 @@ public class Projeto extends Atividade {
     private static final long serialVersionUID = 1L;
     private LocalDate prazoFinal;
     private LocalDate dataCriacao;
-    private Disciplina disciplina;
     private List<Tarefa> tarefas;
 
-    public Projeto(String titulo, String descricao, LocalDate prazo, LocalDate criacao, Disciplina disciplina) {
-        super(titulo, descricao);
+    public Projeto(String titulo, String descricao, LocalDate prazo, LocalDate criacao, Componente componente) {
+        super(titulo, descricao, componente);
         validarDatas(prazo, criacao);
         this.prazoFinal = prazo;
-        this.disciplina = disciplina;
         this.dataCriacao = criacao;
         this.tarefas = new ArrayList<>();
     }
 
-    public Disciplina getDisciplina() { return disciplina; }
+    public Disciplina getDisciplina() {
+        return getComponente() instanceof Disciplina ? (Disciplina) getComponente() : null;
+    }
     public LocalDate getPrazoFinal() { return prazoFinal; }
     public LocalDate getDataCriacao() { return dataCriacao; }
 
@@ -41,13 +41,9 @@ public class Projeto extends Atividade {
     }
 
     public void adicionarTarefa(Tarefa tarefa) {
-        if (tarefa == null) return;
-        if (tarefa.getProjeto() != this) {
-            throw new IllegalArgumentException("A tarefa deve estar vinculada a este projeto.");
-        }
-        if (tarefa.getPrazoEntrega().isAfter(prazoFinal)) {
-            throw new IllegalArgumentException("O prazo da tarefa ultrapassa o prazo final do projeto.");
-        }
+        if (tarefa == null) throw new IllegalArgumentException("A tarefa não pode ser nula.");
+        if (tarefa.getProjeto() != this) throw new IllegalArgumentException("A tarefa deve estar vinculada a este projeto.");
+        if (tarefa.getPrazoEntrega().isAfter(prazoFinal)) throw new IllegalArgumentException("O prazo da tarefa ultrapassa o prazo final do projeto.");
         for (Tarefa existente : tarefas) {
             if (existente.getTitulo().equalsIgnoreCase(tarefa.getTitulo())) {
                 throw new IllegalArgumentException("Já existe uma tarefa com esse título no projeto.");
@@ -56,7 +52,10 @@ public class Projeto extends Atividade {
         if (!tarefas.contains(tarefa)) tarefas.add(tarefa);
     }
 
-    public void removerTarefa(Tarefa tarefa) { tarefas.remove(tarefa); }
+    public void removerTarefa(Tarefa tarefa) {
+        if (!tarefas.remove(tarefa)) throw new IllegalArgumentException("Tarefa não encontrada no projeto.");
+    }
+
     public List<Tarefa> listarTarefas() { return Collections.unmodifiableList(tarefas); }
 
     private void validarDatas(LocalDate prazo, LocalDate criacao) {
