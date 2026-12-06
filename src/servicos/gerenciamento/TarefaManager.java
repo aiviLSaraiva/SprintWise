@@ -1,37 +1,47 @@
 package gerenciamento;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
+import modelo.Componente;
 import modelo.Disciplina;
 import modelo.Projeto;
 import modelo.Tarefa;
 
 public class TarefaManager {
     private final List<Projeto> projetos;
+    private final List<Tarefa> tarefasIndependentes;
 
     public TarefaManager(List<Projeto> projetos) {
         if (projetos == null) throw new IllegalArgumentException("A lista de projetos não pode ser nula.");
         this.projetos = projetos;
+        this.tarefasIndependentes = new ArrayList<>();
     }
 
     public void cadastrar(Projeto projeto, Tarefa tarefa) {
-        validarProjeto(projeto);
-        if (tarefa == null || tarefa.getPrazoEntrega() == null) {
-            throw new IllegalArgumentException("A tarefa e seu prazo são obrigatórios.");
-        }
-        if (tarefa.getProjeto() != projeto || tarefa.getDisciplina() != projeto.getDisciplina()) {
-            throw new IllegalArgumentException("A tarefa deve pertencer à disciplina e ao projeto selecionados.");
-        }
+        if (projeto == null || !projetos.contains(projeto)) throw new IllegalArgumentException("Selecione um projeto cadastrado.");
+        if (tarefa == null || tarefa.getProjeto() != projeto) throw new IllegalArgumentException("A tarefa deve pertencer ao projeto selecionado.");
         validarDados(tarefa.getTitulo(), tarefa.getPrioridade(), tarefa.getStatus(), tarefa.getPrazoEntrega(), projeto);
         verificarTitulo(projeto, tarefa, tarefa.getTitulo());
         projeto.adicionarTarefa(tarefa);
-        projeto.getDisciplina().adicionarAtividade(tarefa);
+        if (projeto.getComponente() != null) projeto.getComponente().adicionarAtividade(tarefa);
+    }
+
+    public void cadastrar(Tarefa tarefa) {
+        if (tarefa == null || tarefa.getProjeto() != null || tarefa.getComponente() == null) {
+            throw new IllegalArgumentException("A tarefa independente deve estar vinculada a um componente.");
+        }
+        validarDados(tarefa.getTitulo(), tarefa.getPrioridade(), tarefa.getStatus(), tarefa.getPrazoEntrega(), null);
+        verificarTituloIndependente(tarefa, tarefa.getTitulo());
+        tarefa.getComponente().adicionarAtividade(tarefa);
+        tarefasIndependentes.add(tarefa);
     }
 
     public void editar(Projeto projeto, Tarefa tarefa, String titulo, String descricao,
                        LocalDate prazo, String prioridade, String status) {
-        validarProjeto(projeto);
-        if (!projeto.listarTarefas().contains(tarefa)) throw new IllegalArgumentException("Tarefa não encontrada.");
+        if (projeto == null || !projetos.contains(projeto) || !projeto.listarTarefas().contains(tarefa)) {
+            throw new IllegalArgumentException("Tarefa não encontrada no projeto.");
+        }
         validarDados(titulo, prioridade, status, prazo, projeto);
         verificarTitulo(projeto, tarefa, titulo);
         tarefa.setTitulo(titulo);
@@ -41,39 +51,109 @@ public class TarefaManager {
         tarefa.setStatus(status);
     }
 
+    public void editar(Tarefa tarefa, String titulo, String descricao, LocalDate prazo,
+                       String prioridade, String status) {
+        if (!tarefasIndependentes.contains(tarefa)) throw new IllegalArgumentException("Tarefa independente não encontrada.");
+        validarDados(titulo, prioridade, status, prazo, null);
+        verificarTituloIndependente(tarefa, titulo);
+        tarefa.getComponente().alterarTituloAtividade(tarefa, titulo);
+        tarefa.setDescricao(descricao);
+        tarefa.setPrazoEntrega(prazo);
+        tarefa.setPrioridade(prioridade);
+        tarefa.setStatus(status);
+    }
+
     public void remover(Projeto projeto, Tarefa tarefa) {
-        validarProjeto(projeto);
-        if (!projeto.listarTarefas().contains(tarefa)) throw new IllegalArgumentException("Tarefa não encontrada.");
+        if (projeto == null || !projetos.contains(projeto) || !projeto.listarTarefas().contains(tarefa)) {
+            throw new IllegalArgumentException("Tarefa não encontrada no projeto.");
+        }
         projeto.removerTarefa(tarefa);
-        projeto.getDisciplina().removerAtividade(tarefa);
+        if (projeto.getComponente() != null) projeto.getComponente().removerAtividade(tarefa);
+    }
+
+    public void remover(Tarefa tarefa) {
+        if (!tarefasIndependentes.remove(tarefa)) throw new IllegalArgumentException("Tarefa independente não encontrada.");
+        tarefa.getComponente().removerAtividade(tarefa);
     }
 
     public List<Tarefa> listar(Projeto projeto) {
-        validarProjeto(projeto);
+        if (projeto == null || !projetos.contains(projeto)) throw new IllegalArgumentException("Selecione um projeto cadastrado.");
         return projeto.listarTarefas();
     }
 
-    private void validarProjeto(Projeto projeto) {
-        if (projeto == null || !projetos.contains(projeto) || projeto.getDisciplina() == null) {
-            throw new IllegalArgumentException("Selecione um projeto cadastrado.");
+    public List<Tarefa> listarTodas() {
+        List<Tarefa> resultado = new ArrayList<>(tarefasIndependentes);
+        for (Projeto projeto : projetos) resultado.addAll(projeto.listarTarefas());
+        return List.copyOf(resultado);
+    }
+
+    public List<Tarefa> filtrarPorDisciplina(Disciplina disciplina) {
+        if (disciplina == null) throw new IllegalArgumentException("A disciplina não pode ser nula.");
+        return filtrarPorComponente(disciplina);
+    }
+
+    public List<Tarefa> filtrarPorComponente(Componente componente) {
+        if (componente == null) throw new IllegalArgumentException("O componente não pode ser nulo.");
+        List<Tarefa> resultado = new ArrayList<>();
+        for (Tarefa tarefa : listarTodas()) if (tarefa.getComponente() == componente) resultado.add(tarefa);
+        return List.copyOf(resultado);
+    }
+
+    public List<Tarefa> filtrarPorProjeto(Projeto projeto) {
+        if (projeto == null) throw new IllegalArgumentException("O projeto não pode ser nulo.");
+        List<Tarefa> resultado = new ArrayList<>(projeto.listarTarefas());
+        return List.copyOf(resultado);
+    }
+
+    public List<Tarefa> filtrarPorStatus(String status) {
+        Tarefa.validarStatus(status);
+        List<Tarefa> resultado = new ArrayList<>();
+        for (Tarefa tarefa : listarTodas()) if (tarefa.getStatus().equalsIgnoreCase(status)) resultado.add(tarefa);
+        return List.copyOf(resultado);
+    }
+
+    public List<Tarefa> filtrarPorPrioridade(String prioridade) {
+        Tarefa.validarPrioridade(prioridade);
+        List<Tarefa> resultado = new ArrayList<>();
+        for (Tarefa tarefa : listarTodas()) if (tarefa.getPrioridade().equalsIgnoreCase(prioridade)) resultado.add(tarefa);
+        return List.copyOf(resultado);
+    }
+
+    public List<Tarefa> filtrarPorPrazo(LocalDate prazo) {
+        if (prazo == null) throw new IllegalArgumentException("O prazo não pode ser nulo.");
+        List<Tarefa> resultado = new ArrayList<>();
+        for (Tarefa tarefa : listarTodas()) if (tarefa.getPrazoEntrega().equals(prazo)) resultado.add(tarefa);
+        return List.copyOf(resultado);
+    }
+
+    public List<Tarefa> filtrarPorPeriodo(LocalDate inicio, LocalDate fim) {
+        if (inicio == null || fim == null || fim.isBefore(inicio)) throw new IllegalArgumentException("O período informado é inválido.");
+        List<Tarefa> resultado = new ArrayList<>();
+        for (Tarefa tarefa : listarTodas()) {
+            LocalDate prazo = tarefa.getPrazoEntrega();
+            if (!prazo.isBefore(inicio) && !prazo.isAfter(fim)) resultado.add(tarefa);
         }
+        return List.copyOf(resultado);
     }
 
     private void validarDados(String titulo, String prioridade, String status, LocalDate prazo, Projeto projeto) {
-        if (titulo == null || titulo.isBlank() || prazo == null) {
-            throw new IllegalArgumentException("Título e prazo da tarefa são obrigatórios.");
-        }
-        if (prazo.isAfter(projeto.getPrazoFinal())) {
-            throw new IllegalArgumentException("O prazo da tarefa ultrapassa o prazo final do projeto.");
-        }
+        if (titulo == null || titulo.isBlank() || prazo == null) throw new IllegalArgumentException("Título e prazo da tarefa são obrigatórios.");
+        if (projeto != null && prazo.isAfter(projeto.getPrazoFinal())) throw new IllegalArgumentException("O prazo da tarefa ultrapassa o prazo final do projeto.");
         Tarefa.validarPrioridade(prioridade);
         Tarefa.validarStatus(status);
     }
 
     private void verificarTitulo(Projeto projeto, Tarefa tarefa, String titulo) {
         for (Tarefa atual : projeto.listarTarefas()) {
-            if (atual != tarefa && atual.getTitulo().equalsIgnoreCase(titulo)) {
-                throw new IllegalArgumentException("Já existe uma tarefa com esse título no projeto.");
+            if (atual != tarefa && atual.getTitulo().equalsIgnoreCase(titulo)) throw new IllegalArgumentException("Já existe uma tarefa com esse título no projeto.");
+        }
+    }
+
+    private void verificarTituloIndependente(Tarefa tarefa, String titulo) {
+        for (Tarefa atual : tarefasIndependentes) {
+            if (atual != tarefa && atual.getComponente() == tarefa.getComponente()
+                    && atual.getTitulo().equalsIgnoreCase(titulo)) {
+                throw new IllegalArgumentException("Já existe uma tarefa com esse título neste componente.");
             }
         }
     }
