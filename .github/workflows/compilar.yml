@@ -1,0 +1,27 @@
+name: Compilar projeto Java
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  compilacao:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Compilar arquivos Java
+        run: |
+          find src -name "*.java" > fontes.txt
+          mkdir -p out
+          javac -encoding UTF-8 -d out @fontes.txt
