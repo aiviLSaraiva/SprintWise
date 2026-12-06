@@ -25,3 +25,5 @@ jobs:
         run: java -cp out testes.TestePersistencia
       - name: Testar progresso e risco
         run: java -cp out testes.TesteAnalise
+      - name: Testar gerenciadores
+        run: java -cp out testes.TesteGerenciadores
