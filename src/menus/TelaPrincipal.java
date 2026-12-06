@@ -1314,7 +1314,7 @@ public class TelaPrincipal extends JFrame {
         formulario.add(campoData);
         formulario.add(new JLabel("Horário (HH:MM, opcional):"));
         formulario.add(campoHora);
-        formulario.add(new JLabel("Componente (opcional):"));
+        formulario.add(new JLabel("Disciplina ou atividade:"));
         formulario.add(campoComponente);
 
         int resposta = JOptionPane.showConfirmDialog(this, formulario,
