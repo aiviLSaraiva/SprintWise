@@ -1,6 +1,7 @@
 package testes;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import analise.AnalisadorProgresso;
 import analise.AnalisadorRisco;
@@ -11,61 +12,127 @@ import modelo.Tarefa;
 
 public class TesteAnalise {
 
+    private static Projeto criarProjeto(Disciplina disciplina, LocalDate hoje,
+                                        String titulo, int dias, String... status) {
+        LocalDate prazoFinal = hoje.plusDays(dias);
+        Projeto projeto = new Projeto(titulo, "", prazoFinal,
+                hoje.minusDays(10), disciplina);
+        LocalDate prazoTarefa = dias > 0 ? prazoFinal.minusDays(1) : prazoFinal;
+
+        for (int i = 0; i < status.length; i++) {
+            Tarefa tarefa = new Tarefa("Tarefa " + i, "", prazoTarefa,
+                    "Média", status[i], disciplina, projeto);
+            projeto.adicionarTarefa(tarefa);
+        }
+        return projeto;
+    }
+
     public static void main(String[] args) {
         LocalDate hoje = LocalDate.of(2026, 12, 6);
         Disciplina disciplina = new Disciplina("POO", "Professor", "POO1");
-        Projeto projeto = new Projeto("SprintWise", "Projeto da disciplina",
-                hoje.plusDays(3), hoje.minusDays(10), disciplina);
-
-        Tarefa concluida = new Tarefa("Tela", "Criar tela",
-                hoje.plusDays(2), "Alta", "Concluída", disciplina, projeto);
-        Tarefa pendente = new Tarefa("Teste", "Testar tela",
-                hoje.minusDays(1), "Média", "Pendente", disciplina, projeto);
-        projeto.adicionarTarefa(concluida);
-        projeto.adicionarTarefa(pendente);
-
         AnalisadorProgresso progresso = new AnalisadorProgresso();
         AnalisadorRisco risco = new AnalisadorRisco();
 
-        if (progresso.totalTarefas(projeto) != 2
-                || progresso.tarefasConcluidas(projeto) != 1
-                || progresso.percentualConclusao(projeto) != 50.0) {
-            throw new AssertionError("Cálculo de progresso incorreto.");
+        Projeto vazio = criarProjeto(disciplina, hoje, "Vazio", 20);
+        if (progresso.percentualConclusao(vazio) != 0.0) {
+            throw new AssertionError("Projeto sem tarefas deveria ter 0% de progresso.");
         }
 
-        if (!risco.tarefaAtrasada(pendente, hoje)
-                || risco.tarefaAtrasada(concluida, hoje)) {
-            throw new AssertionError("Identificação de tarefa atrasada incorreta.");
+        Projeto parcial = criarProjeto(disciplina, hoje, "Parcial", 20,
+                "Concluída", "Pendente", "Pendente", "Em andamento");
+        if (progresso.totalTarefas(parcial) != 4
+                || progresso.tarefasConcluidas(parcial) != 1
+                || progresso.percentualConclusao(parcial) != 25.0) {
+            throw new AssertionError("Cálculo de progresso parcial incorreto.");
+        }
+        parcial.listarTarefas().get(1).setStatus("Concluída");
+        if (progresso.percentualConclusao(parcial) != 50.0) {
+            throw new AssertionError("O progresso não acompanhou a mudança de status.");
         }
 
-        if (risco.classificar(projeto, hoje).getNivel() != NivelRisco.ALTO) {
-            throw new AssertionError("Classificação de risco incorreta.");
+        Projeto completo = criarProjeto(disciplina, hoje, "Completo", 20,
+                "Concluída", "Concluída");
+        if (progresso.percentualConclusao(completo) != 100.0
+                || !progresso.projetoConcluido(completo)) {
+            throw new AssertionError("Projeto com todas as tarefas concluídas deveria ter 100%.");
         }
 
-        Projeto semTarefas = new Projeto("Projeto vazio", "",
-                hoje.plusDays(5), hoje.minusDays(2), disciplina);
-        if (risco.classificar(semTarefas, hoje).getNivel() != NivelRisco.MEDIO
-                || progresso.percentualConclusao(semTarefas) != 0.0) {
-            throw new AssertionError("Projeto sem tarefas deveria ter risco médio e 0%.");
+        Projeto base = criarProjeto(disciplina, hoje, "Base", 20);
+        Tarefa atrasada = new Tarefa("Atrasada", "", hoje.minusDays(1),
+                "Alta", "Pendente", disciplina, base);
+        Tarefa venceHoje = new Tarefa("Hoje", "", hoje,
+                "Média", "Pendente", disciplina, base);
+        Tarefa venceEmTresDias = new Tarefa("Em três dias", "", hoje.plusDays(3),
+                "Baixa", "Em andamento", disciplina, base);
+        Tarefa venceEmQuatroDias = new Tarefa("Em quatro dias", "", hoje.plusDays(4),
+                "Baixa", "Pendente", disciplina, base);
+        Tarefa atrasadaConcluida = new Tarefa("Concluída", "", hoje.minusDays(2),
+                "Alta", "Concluída", disciplina, base);
+
+        if (!risco.tarefaAtrasada(atrasada, hoje)
+                || risco.tarefaAtrasada(venceHoje, hoje)
+                || risco.tarefaAtrasada(atrasadaConcluida, hoje)) {
+            throw new AssertionError("Identificação de tarefas atrasadas incorreta.");
+        }
+        if (!risco.tarefaProxima(venceHoje, hoje)
+                || !risco.tarefaProxima(venceEmTresDias, hoje)
+                || risco.tarefaProxima(venceEmQuatroDias, hoje)
+                || risco.tarefaProxima(atrasada, hoje)
+                || risco.tarefaProxima(atrasadaConcluida, hoje)) {
+            throw new AssertionError("Identificação de tarefas próximas incorreta.");
+        }
+        if (!risco.tarefasAtrasadas(List.of(atrasada, venceHoje, atrasadaConcluida), hoje)
+                    .equals(List.of(atrasada))
+                || !risco.tarefasProximas(List.of(venceEmQuatroDias, venceEmTresDias, venceHoje), hoje)
+                    .equals(List.of(venceHoje, venceEmTresDias))) {
+            throw new AssertionError("Listagem de tarefas atrasadas ou próximas incorreta.");
         }
 
-        Projeto tranquilo = new Projeto("Projeto tranquilo", "",
-                hoje.plusDays(20), hoje.minusDays(2), disciplina);
-        Tarefa tarefaTranquila = new Tarefa("Outra tarefa", "",
-                hoje.plusDays(10), "Baixa", "Pendente", disciplina, tranquilo);
-        tranquilo.adicionarTarefa(tarefaTranquila);
-        if (risco.classificar(tranquilo, hoje).getNivel() != NivelRisco.BAIXO
-                || risco.tarefaProxima(tarefaTranquila, hoje)) {
-            throw new AssertionError("Classificação de baixo risco incorreta.");
+        Projeto riscoAlto = criarProjeto(disciplina, hoje, "Alto", 3,
+                "Pendente", "Pendente", "Concluída");
+        Projeto riscoMedio = criarProjeto(disciplina, hoje, "Médio", 3,
+                "Pendente", "Concluída");
+        Projeto riscoMedioSeteDias = criarProjeto(disciplina, hoje, "Médio 7 dias", 7,
+                "Pendente");
+        Projeto riscoBaixo = criarProjeto(disciplina, hoje, "Baixo", 8,
+                "Pendente");
+        Projeto concluidoPertoDoPrazo = criarProjeto(disciplina, hoje, "Concluído", 2,
+                "Concluída", "Concluída");
+
+        if (risco.classificar(riscoAlto, hoje).getNivel() != NivelRisco.ALTO
+                || risco.classificar(riscoMedio, hoje).getNivel() != NivelRisco.MEDIO
+                || risco.classificar(riscoMedioSeteDias, hoje).getNivel() != NivelRisco.MEDIO
+                || risco.classificar(riscoBaixo, hoje).getNivel() != NivelRisco.BAIXO
+                || risco.classificar(concluidoPertoDoPrazo, hoje).getNivel() != NivelRisco.SEM_RISCO) {
+            throw new AssertionError("Classificação de risco por prazo e tarefas incorreta.");
         }
 
-        Projeto finalizado = new Projeto("Projeto finalizado", "",
-                hoje.minusDays(2), hoje.minusDays(10), disciplina);
-        Tarefa tarefaFinalizada = new Tarefa("Tarefa pronta", "",
-                hoje.minusDays(3), "Alta", "Concluída", disciplina, finalizado);
-        finalizado.adicionarTarefa(tarefaFinalizada);
-        if (risco.classificar(finalizado, hoje).getNivel() != NivelRisco.SEM_RISCO) {
-            throw new AssertionError("Projeto concluído deveria ficar sem risco.");
+        Projeto semTarefasAlto = criarProjeto(disciplina, hoje, "Sem tarefas alto", 3);
+        Projeto semTarefasMedio = criarProjeto(disciplina, hoje, "Sem tarefas médio", 4);
+        Projeto semTarefasBaixo = criarProjeto(disciplina, hoje, "Sem tarefas baixo", 8);
+        Projeto semTarefasVencido = criarProjeto(disciplina, hoje, "Sem tarefas vencido", -1);
+        if (risco.classificar(semTarefasAlto, hoje).getNivel() != NivelRisco.ALTO
+                || risco.classificar(semTarefasMedio, hoje).getNivel() != NivelRisco.MEDIO
+                || risco.classificar(semTarefasBaixo, hoje).getNivel() != NivelRisco.BAIXO
+                || risco.classificar(semTarefasVencido, hoje).getNivel() != NivelRisco.ALTO
+                || risco.classificar(semTarefasMedio, hoje).getMotivos().isEmpty()) {
+            throw new AssertionError("Classificação ou justificativa de projeto sem tarefas incorreta.");
+        }
+
+        Projeto projetoDinamico = criarProjeto(disciplina, hoje, "Dinâmico", 20,
+                "Pendente", "Pendente");
+        if (risco.classificar(projetoDinamico, hoje).getNivel() != NivelRisco.BAIXO) {
+            throw new AssertionError("Classificação inicial do projeto deveria ser baixa.");
+        }
+        projetoDinamico.setPrazoFinal(hoje.plusDays(3));
+        if (risco.classificar(projetoDinamico, hoje).getNivel() != NivelRisco.ALTO) {
+            throw new AssertionError("O risco não foi recalculado após alterar o prazo.");
+        }
+
+        List<Projeto> atencao = risco.projetosQueDemandamAtencao(
+                List.of(riscoMedio, riscoBaixo, riscoAlto, completo), hoje);
+        if (!atencao.equals(List.of(riscoAlto, riscoMedio))) {
+            throw new AssertionError("Projetos que precisam de atenção não foram ordenados corretamente.");
         }
 
         System.out.println("Testes de progresso e risco aprovados.");
