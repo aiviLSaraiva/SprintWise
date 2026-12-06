@@ -1,0 +1,76 @@
+package gerenciamento;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import modelo.Disciplina;
+import modelo.Evento;
+
+public class EventoManager {
+    private final List<Evento> eventos;
+
+    public EventoManager(List<Evento> eventos) {
+        if (eventos == null) throw new IllegalArgumentException("A lista de eventos não pode ser nula.");
+        this.eventos = eventos;
+    }
+
+    public void cadastrar(Evento evento) {
+        if (evento == null) throw new IllegalArgumentException("O evento não pode ser nulo.");
+        validar(evento.getTitulo(), evento.getData(), evento.getHora());
+        verificarTitulo(evento, evento.getTitulo(), evento.getDisciplina());
+        eventos.add(evento);
+        if (evento.getDisciplina() != null) evento.getDisciplina().adicionarAtividade(evento);
+    }
+
+    public void editar(Evento evento, String titulo, String descricao, LocalDate data, LocalTime hora) {
+        if (!eventos.contains(evento)) throw new IllegalArgumentException("Evento não encontrado.");
+        validar(titulo, data, hora);
+        verificarTitulo(evento, titulo, evento.getDisciplina());
+        evento.setTitulo(titulo);
+        evento.setDescricao(descricao);
+        evento.setData(data);
+        evento.setHora(hora);
+    }
+
+    public void remover(Evento evento) {
+        if (!eventos.remove(evento)) throw new IllegalArgumentException("Evento não encontrado.");
+        Disciplina disciplina = evento.getDisciplina();
+        if (disciplina != null) disciplina.removerAtividade(evento);
+    }
+
+    public List<Evento> listar() {
+        List<Evento> resultado = new ArrayList<>(eventos);
+        resultado.sort(Comparator.comparing(Evento::getData,
+                Comparator.nullsLast(Comparator.naturalOrder()))
+                .thenComparing(Evento::getHora, Comparator.nullsLast(Comparator.naturalOrder())));
+        return List.copyOf(resultado);
+    }
+
+    public List<Evento> listarProximos(LocalDate hoje, int limite) {
+        if (hoje == null || limite <= 0) throw new IllegalArgumentException("Data e limite inválidos.");
+        List<Evento> resultado = new ArrayList<>();
+        for (Evento evento : listar()) {
+            if (evento.getData() != null && !evento.getData().isBefore(hoje)) {
+                resultado.add(evento);
+                if (resultado.size() == limite) break;
+            }
+        }
+        return List.copyOf(resultado);
+    }
+
+    private void validar(String titulo, LocalDate data, LocalTime hora) {
+        if (titulo == null || titulo.isBlank()) throw new IllegalArgumentException("O título do evento não pode ser vazio.");
+        if (data == null && hora != null) throw new IllegalArgumentException("Informe uma data antes de definir o horário.");
+    }
+
+    private void verificarTitulo(Evento evento, String titulo, Disciplina disciplina) {
+        for (Evento atual : eventos) {
+            if (atual != evento && atual.getDisciplina() == disciplina
+                    && atual.getTitulo().equalsIgnoreCase(titulo)) {
+                throw new IllegalArgumentException("Já existe um evento com esse título nessa disciplina.");
+            }
+        }
+    }
+}
