@@ -388,7 +388,7 @@ public class TelaPrincipal extends JFrame {
             for (Projeto projeto : projetos) {
                 if (termo.isEmpty() || projeto.getTitulo().toLowerCase().contains(termo)) {
                     modeloResultadosConsulta.addElement("Projeto: " + projeto.getTitulo()
-                            + " | Disciplina: " + projeto.getDisciplina().getNome());
+                            + " | Componente: " + nomeComponente(projeto.getComponente()));
                 }
             }
         }
@@ -597,6 +597,10 @@ public class TelaPrincipal extends JFrame {
     }
 
 
+    private String nomeComponente(Componente componente) {
+        return componente == null ? "Sem componente" : componente.getNome();
+    }
+
     private List<Componente> componentesDisponiveis() {
         List<Componente> resultado = new ArrayList<Componente>();
         resultado.addAll(disciplinas);
@@ -723,7 +727,7 @@ public class TelaPrincipal extends JFrame {
             nome.setFont(new Font("SansSerif", Font.BOLD, 13));
             nome.setForeground(TEXTO);
             JLabel detalhes = new JLabel("Prazo: " + projeto.getPrazoFinal()
-                    + " | " + projeto.getDisciplina().getNome());
+                    + " | " + nomeComponente(projeto.getComponente()));
             detalhes.setFont(new Font("SansSerif", Font.PLAIN, 11));
             detalhes.setForeground(TEXTO_SECUNDARIO);
             item.add(nome, BorderLayout.NORTH);
