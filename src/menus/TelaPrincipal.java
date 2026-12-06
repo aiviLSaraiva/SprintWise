@@ -1067,7 +1067,7 @@ public class TelaPrincipal extends JFrame {
         }
 
         int resposta = JOptionPane.showConfirmDialog(this,
-                "Excluir o projeto e as tarefas vinculadas a ele?",
+                "Deseja realmente excluir o projeto selecionado?",
                 "Confirmar exclusão", JOptionPane.YES_NO_OPTION);
         if (resposta == JOptionPane.YES_OPTION) {
             try {
