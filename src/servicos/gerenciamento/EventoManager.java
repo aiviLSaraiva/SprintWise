@@ -88,7 +88,7 @@ public class EventoManager {
 
     private void validar(String titulo, LocalDate data, LocalTime hora) {
         if (titulo == null || titulo.isBlank()) throw new IllegalArgumentException("O título do evento não pode ser vazio.");
-        if (data == null && hora != null) throw new IllegalArgumentException("Informe uma data antes de definir o horário.");
+        if (data == null) throw new IllegalArgumentException("A data do evento é obrigatória.");
     }
 
     private void verificarTitulo(Evento evento, String titulo, Componente componente) {
