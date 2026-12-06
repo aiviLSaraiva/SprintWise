@@ -70,13 +70,72 @@ public class TesteGerenciadores {
         eventosManager.cadastrar(prova);
         if (eventosManager.listarProximos(hoje, 5).size() != 2
                 || eventosManager.listarPorTipo(TipoEvento.PROVA).size() != 1
-                || eventosManager.listarPorDisciplina(poo).size() != 2) {
-            throw new AssertionError("Consultas de eventos falharam.");
+                || eventosManager.listarPorDisciplina(poo).size() != 2
+                || eventosManager.listar().get(0) != prova
+                || !poo.getAtividades().contains(evento)
+                || !poo.getAtividades().contains(prova)) {
+            throw new AssertionError("Consultas, ordem ou associações de eventos falharam.");
         }
+
+        boolean bloqueouDuplicado = false;
+        try {
+            eventosManager.cadastrar(new Evento("apresentação", "",
+                    hoje.plusDays(6), null, poo));
+        } catch (IllegalArgumentException esperado) {
+            bloqueouDuplicado = true;
+        }
+        if (!bloqueouDuplicado) {
+            throw new AssertionError("Não deveria aceitar título duplicado no mesmo componente.");
+        }
+
+        boolean bloqueouHoraSemData = false;
+        try {
+            eventosManager.cadastrar(new Evento("Evento inválido", "",
+                    null, LocalTime.of(9, 0), poo));
+        } catch (IllegalArgumentException esperado) {
+            bloqueouHoraSemData = true;
+        }
+        if (!bloqueouHoraSemData) {
+            throw new AssertionError("Não deveria aceitar horário sem data.");
+        }
+
+        boolean bloqueouProvaSemConteudo = false;
+        try {
+            new Prova("Prova inválida", "", hoje, null, poo, " ");
+        } catch (IllegalArgumentException esperado) {
+            bloqueouProvaSemConteudo = true;
+        }
+        if (!bloqueouProvaSemConteudo) {
+            throw new AssertionError("Não deveria aceitar prova sem conteúdo.");
+        }
+
+        Evento semData = new Evento("Evento sem data", "", null, null, poo);
+        eventosManager.cadastrar(semData);
+        if (eventosManager.listarProximos(hoje, 5).size() != 2
+                || eventosManager.listar().get(2) != semData) {
+            throw new AssertionError("Evento sem data não deve aparecer entre os próximos e fica no fim da lista.");
+        }
+        eventosManager.remover(semData);
+
         eventosManager.editar(evento, "Apresentação final", "Entrega final",
                 hoje.plusDays(4), LocalTime.of(11, 0));
+        boolean manteveEventoAposEdicaoInvalida = false;
+        try {
+            eventosManager.editar(evento, "Prova de POO", "Título duplicado",
+                    hoje.plusDays(4), null);
+        } catch (IllegalArgumentException esperado) {
+            manteveEventoAposEdicaoInvalida =
+                    evento.getTitulo().equals("Apresentação final");
+        }
+        if (!manteveEventoAposEdicaoInvalida) {
+            throw new AssertionError("Edição inválida alterou o evento.");
+        }
+
         eventosManager.remover(evento);
         eventosManager.remover(prova);
+        if (poo.getAtividades().contains(evento) || poo.getAtividades().contains(prova)) {
+            throw new AssertionError("Remoção de evento deixou associação na disciplina.");
+        }
 
         tarefasManager.remover(projeto, tarefa);
         if (!projeto.listarTarefas().isEmpty() || poo.getAtividades().contains(tarefa)) {
