@@ -38,16 +38,18 @@ As instruções de compilação e execução serão adicionadas quando a estrutu
 ### RF01 — Gestão de disciplinas
 
 - Cadastrar, consultar, editar e remover disciplinas.
-- Cada disciplina deve ter nome e pode ter identificador ou código.
+- Cada disciplina deve ter nome e código obrigatórios, além de professor opcional.
 - Consultar as tarefas e os eventos associados a uma disciplina.
-- Impedir ou alertar sobre exclusão de disciplina que ainda tenha atividades vinculadas.
+- Impedir a exclusão de disciplinas que ainda tenham atividades vinculadas.
 
 ### RF02 — Gestão de projetos e tarefas
 
 - Cadastrar, consultar, editar e remover projetos e tarefas.
-- Projetos podem conter título, descrição, data de criação, prazo final e disciplina associada.
-- Tarefas devem conter título, prioridade, prazo, status e disciplina associada; a descrição é opcional.
-- Tarefas que fizerem parte de um projeto também devem ser vinculadas a ele.
+- Projetos devem conter título, descrição, data de criação e prazo final, podendo estar associados a um componente.
+- Tarefas devem conter título, prioridade, prazo, status e descrição opcional.
+- Toda tarefa deve estar associada a um projeto ou a um componente.
+- Quando uma tarefa pertence a um projeto, ela herda o componente associado ao projeto, caso exista.
+- Tarefas independentes de projetos devem estar associadas diretamente a um componente.
 - Listar e filtrar tarefas por disciplina, projeto, status, prioridade ou prazo.
 
 ### RF03 — Gestão de eventos acadêmicos
@@ -84,7 +86,7 @@ As instruções de compilação e execução serão adicionadas quando a estrutu
 ## 4. Regras de negócio
 
 - **RN01 — Dados obrigatórios:** disciplinas precisam de nome; projetos, tarefas e eventos precisam de título. Datas e prazos devem ser válidos quando exigidos.
-- **RN02 — Associação com disciplinas:** toda tarefa e todo evento devem estar associados a uma disciplina cadastrada. Um projeto pode ter disciplina associada.
+- **RN02 — Associação com componentes:** toda tarefa deve estar associada a um projeto ou a um componente. Projetos podem ou não possuir um componente associado. Quando uma tarefa pertence a um projeto que possui componente, ela herda esse componente. Tarefas independentes de projetos devem possuir associação direta com um componente.
 - **RN03 — Validação de datas:** a data final de um projeto não pode ser anterior à data de criação. O prazo de uma tarefa vinculada não pode ultrapassar o prazo final do projeto.
 - **RN04 — Status:** uma tarefa só pode estar pendente, em andamento ou concluída.
 - **RN05 — Progresso:** percentual = (quantidade de tarefas concluídas ÷ quantidade total de tarefas) × 100. Projetos sem tarefas têm progresso de 0%.
