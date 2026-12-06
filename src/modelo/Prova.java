@@ -8,17 +8,15 @@ public class Prova extends Evento {
     private String conteudo;
 
     public Prova(String titulo, String descricao, LocalDate data, LocalTime hora,
-                 Disciplina disciplina, String conteudo) {
-        super(titulo, descricao, data, hora, disciplina, TipoEvento.PROVA);
+                 Componente componente, String conteudo) {
+        super(titulo, descricao, data, hora, componente, TipoEvento.PROVA);
         setConteudo(conteudo);
     }
 
     public String getConteudo() { return conteudo; }
 
     public void setConteudo(String conteudo) {
-        if (conteudo == null || conteudo.isBlank()) {
-            throw new IllegalArgumentException("Informe o conteúdo da prova.");
-        }
+        if (conteudo == null || conteudo.isBlank()) throw new IllegalArgumentException("Informe o conteúdo da prova.");
         this.conteudo = conteudo;
     }
 }
