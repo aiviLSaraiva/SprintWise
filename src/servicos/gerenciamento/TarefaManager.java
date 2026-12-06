@@ -39,5 +39,39 @@ public class TarefaManager {
 
         this.tarefas.add(nova);
     }
+
+    public Tarefa buscarTarefa(String titulo, Projeto projeto,
+                           Componente componente)
+        throws TarefaNaoEncontradaException {
+
+    for (Tarefa tarefa : tarefas) {
+
+        if (tarefa.getTitulo().equalsIgnoreCase(titulo)
+                && tarefa.getProjeto() == projeto
+                && tarefa.getComponente() == componente) {
+
+            return tarefa;
+        }
+    }
+
+    throw new TarefaNaoEncontradaException(
+            "A tarefa não foi encontrada.");
+    }
+    
+    public void removerTarefa(String titulo, Projeto projeto,
+                          Componente componente)
+        throws TarefaNaoEncontradaException,
+               AtividadeNaoEncontradaException {
+
+    Tarefa tarefa = buscarTarefa(titulo, projeto, componente);
+
+    if (projeto != null) {
+        projeto.removerTarefa(tarefa);
+    } else {
+        componente.removerAtividade(tarefa);
+    }
+
+    tarefas.remove(tarefa);
+}
 }
 
