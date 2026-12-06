@@ -24,6 +24,14 @@ public class ProjetoManager {
         projetos.add(projeto);
     }
 
+    public Projeto buscar(String titulo) {
+        if (titulo == null || titulo.isBlank()) throw new IllegalArgumentException("Informe o título do projeto.");
+        for (Projeto projeto : projetos) {
+            if (projeto.getTitulo().equalsIgnoreCase(titulo)) return projeto;
+        }
+        throw new IllegalArgumentException("Projeto não encontrado.");
+    }
+
     public void editar(Projeto projeto, String titulo, String descricao, LocalDate prazoFinal) {
         if (!projetos.contains(projeto)) throw new IllegalArgumentException("Projeto não encontrado.");
         validarTitulo(titulo);
