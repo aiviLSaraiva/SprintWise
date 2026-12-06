@@ -7,10 +7,12 @@ import java.util.List;
 
 import gerenciamento.DisciplinaManager;
 import gerenciamento.EventoManager;
+import gerenciamento.ExtracurricularManager;
 import gerenciamento.ProjetoManager;
 import gerenciamento.TarefaManager;
 import modelo.Disciplina;
 import modelo.Evento;
+import modelo.Extracurricular;
 import modelo.Projeto;
 import modelo.Prova;
 import modelo.TipoEvento;
@@ -44,8 +46,14 @@ public class TesteGerenciadores {
                 hoje.plusDays(6), "Média", "Em andamento");
 
         if (projetos.size() != 1 || projeto.listarTarefas().size() != 1
-                || !poo.getAtividades().contains(tarefa)) {
-            throw new AssertionError("Cadastro ou edição de tarefa falhou.");
+                || !poo.getAtividades().contains(tarefa)
+                || tarefasManager.filtrarPorProjeto(projeto).size() != 1
+                || tarefasManager.filtrarPorDisciplina(poo).size() != 1
+                || tarefasManager.filtrarPorStatus("Em andamento").size() != 1
+                || tarefasManager.filtrarPorPrioridade("Média").size() != 1
+                || tarefasManager.filtrarPorPrazo(hoje.plusDays(6)).size() != 1
+                || tarefasManager.filtrarPorPeriodo(hoje, hoje.plusDays(7)).size() != 1) {
+            throw new AssertionError("Cadastro, edição ou filtros de tarefa falharam.");
         }
 
         Evento evento = new Evento("Apresentação", "Entrega do projeto",
@@ -95,7 +103,38 @@ public class TesteGerenciadores {
 
         projetosManager.remover(projeto);
         disciplinasManager.remover(poo);
-        if (!disciplinas.isEmpty() || !projetos.isEmpty() || !eventos.isEmpty()) {
+
+        List<Extracurricular> extras = new ArrayList<>();
+        ExtracurricularManager extrasManager = new ExtracurricularManager(extras);
+        Extracurricular pesquisa = new Extracurricular("Iniciação científica", "Pesquisa acadêmica");
+        extrasManager.cadastrar(pesquisa);
+        extrasManager.editar(pesquisa, "Pesquisa", "Projeto de pesquisa");
+        Tarefa tarefaExtra = new Tarefa("Ler artigo", "Leitura",
+                hoje.plusDays(2), "Baixa", "Pendente", pesquisa, null);
+        tarefasManager.cadastrar(tarefaExtra);
+        if (tarefasManager.filtrarPorComponente(pesquisa).size() != 1
+                || !pesquisa.getAtividades().contains(tarefaExtra)) {
+            throw new AssertionError("Tarefa extracurricular não foi associada ou filtrada.");
+        }
+        boolean bloqueouExtra = false;
+        try {
+            extrasManager.remover(pesquisa);
+        } catch (IllegalArgumentException esperado) {
+            bloqueouExtra = true;
+        }
+        if (!bloqueouExtra) throw new AssertionError("Não deveria excluir extracurricular com tarefa vinculada.");
+        tarefasManager.editar(tarefaExtra, "Ler artigo atualizado", "Leitura revisada",
+                hoje.plusDays(3), "Média", "Em andamento");
+        tarefasManager.remover(tarefaExtra);
+        extrasManager.remover(pesquisa);
+
+        Projeto independente = new Projeto("Projeto pessoal", "Sem componente",
+                hoje.plusDays(8), hoje, null);
+        projetosManager.cadastrar(independente);
+        if (independente.getComponente() != null) throw new AssertionError("Projeto independente deveria aceitar componente nulo.");
+        projetosManager.remover(independente);
+
+        if (!disciplinas.isEmpty() || !projetos.isEmpty() || !eventos.isEmpty() || !extras.isEmpty()) {
             throw new AssertionError("As listas não foram limpas corretamente.");
         }
 
