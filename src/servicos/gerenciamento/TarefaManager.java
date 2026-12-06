@@ -29,8 +29,8 @@ public class TarefaManager {
         if (tarefa == null || tarefa.getProjeto() != projeto) throw new IllegalArgumentException("A tarefa deve pertencer ao projeto selecionado.");
         validarDados(tarefa.getTitulo(), tarefa.getPrioridade(), tarefa.getStatus(), tarefa.getPrazoEntrega(), projeto);
         verificarTitulo(projeto, tarefa, tarefa.getTitulo());
-        projeto.adicionarTarefa(tarefa);
         if (projeto.getComponente() != null) projeto.getComponente().adicionarAtividade(tarefa);
+        projeto.adicionarTarefa(tarefa);
     }
 
     public void cadastrar(Tarefa tarefa) {
@@ -50,7 +50,11 @@ public class TarefaManager {
         }
         validarDados(titulo, prioridade, status, prazo, projeto);
         verificarTitulo(projeto, tarefa, titulo);
-        tarefa.setTitulo(titulo);
+        if (tarefa.getComponente() != null) {
+            tarefa.getComponente().alterarTituloAtividade(tarefa, titulo);
+        } else {
+            tarefa.setTitulo(titulo);
+        }
         tarefa.setDescricao(descricao);
         tarefa.setPrazoEntrega(prazo);
         tarefa.setPrioridade(prioridade);
