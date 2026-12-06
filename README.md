@@ -13,7 +13,7 @@ O SprintWise é um programa para ajudar a organizar as atividades da faculdade, 
 
 - Cadastro, edição e exclusão de disciplinas.
 - Cadastro de projetos e tarefas, com prazos, prioridades e status.
-- Registro de provas e outros eventos acadêmicos.
+- Registro de provas, seminários, apresentações, aulas práticas e outros eventos acadêmicos.
 - Consultas de disciplinas, projetos e tarefas.
 - Painel com tarefas pendentes, atrasadas, próximos prazos, eventos e andamento dos projetos.
 - Análise do progresso e do risco dos projetos.
@@ -41,7 +41,7 @@ java -cp out menus.TelaPrincipal
 No Windows, se o comando `find` não estiver disponível no terminal, compile informando as pastas:
 
 ```powershell
-javac -d out src/modelo/*.java src/persistencia/*.java src/menus/*.java src/servicos/analise/*.java src/servicos/gerenciamento/*.java
+javac -d out src/modelo/*.java src/persistencia/*.java src/menus/*.java src/servicos/analise/*.java src/servicos/gerenciamento/*.java src/testes/*.java
 java -cp out menus.TelaPrincipal
 ```
 
