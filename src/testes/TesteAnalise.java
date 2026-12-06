@@ -44,8 +44,28 @@ public class TesteAnalise {
 
         Projeto semTarefas = new Projeto("Projeto vazio", "",
                 hoje.plusDays(5), hoje.minusDays(2), disciplina);
-        if (risco.classificar(semTarefas, hoje).getNivel() != NivelRisco.MEDIO) {
-            throw new AssertionError("Risco de projeto sem tarefas incorreto.");
+        if (risco.classificar(semTarefas, hoje).getNivel() != NivelRisco.MEDIO
+                || progresso.percentualConclusao(semTarefas) != 0.0) {
+            throw new AssertionError("Projeto sem tarefas deveria ter risco médio e 0%.");
+        }
+
+        Projeto tranquilo = new Projeto("Projeto tranquilo", "",
+                hoje.plusDays(20), hoje.minusDays(2), disciplina);
+        Tarefa tarefaTranquila = new Tarefa("Outra tarefa", "",
+                hoje.plusDays(10), "Baixa", "Pendente", disciplina, tranquilo);
+        tranquilo.adicionarTarefa(tarefaTranquila);
+        if (risco.classificar(tranquilo, hoje).getNivel() != NivelRisco.BAIXO
+                || risco.tarefaProxima(tarefaTranquila, hoje)) {
+            throw new AssertionError("Classificação de baixo risco incorreta.");
+        }
+
+        Projeto finalizado = new Projeto("Projeto finalizado", "",
+                hoje.minusDays(2), hoje.minusDays(10), disciplina);
+        Tarefa tarefaFinalizada = new Tarefa("Tarefa pronta", "",
+                hoje.minusDays(3), "Alta", "Concluída", disciplina, finalizado);
+        finalizado.adicionarTarefa(tarefaFinalizada);
+        if (risco.classificar(finalizado, hoje).getNivel() != NivelRisco.SEM_RISCO) {
+            throw new AssertionError("Projeto concluído deveria ficar sem risco.");
         }
 
         System.out.println("Testes de progresso e risco aprovados.");
