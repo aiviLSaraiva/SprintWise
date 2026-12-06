@@ -47,7 +47,7 @@ Os arquivos declaram os pacotes correspondentes à sua organização lógica:
 - Interface: `package menus;`
 - Testes: `package testes;`
 
-A compilação reúne os arquivos Java de `src` em conjunto.
+Os pacotes `gerenciamento` e `analise` ficam dentro da pasta `src/servicos`, mas mantêm esses nomes nas declarações Java. A compilação reúne os arquivos Java de `src` em conjunto.
 
 ## Tecnologias
 
@@ -60,7 +60,35 @@ A compilação reúne os arquivos Java de `src` em conjunto.
 
 ## Compilação, execução e testes
 
-Para compilar localmente a partir da pasta principal do projeto:
+Os comandos abaixo devem ser executados na pasta principal do projeto.
+
+### Windows (PowerShell)
+
+Para compilar todos os arquivos Java:
+
+```powershell
+New-Item -ItemType Directory -Force out
+$arquivos = Get-ChildItem -Path src -Recurse -Filter *.java | ForEach-Object { $_.FullName }
+javac -encoding UTF-8 -d out $arquivos
+```
+
+Para iniciar a interface:
+
+```powershell
+java -cp out menus.TelaPrincipal
+```
+
+Para executar os testes automatizados:
+
+```powershell
+java -cp out testes.TestePersistencia
+java -cp out testes.TesteAnalise
+java -cp out testes.TesteGerenciadores
+```
+
+### Linux e macOS (Bash)
+
+Para compilar todos os arquivos Java:
 
 ```bash
 mkdir -p out
@@ -73,4 +101,12 @@ Para iniciar a interface:
 java -cp out menus.TelaPrincipal
 ```
 
-O GitHub Actions compila os arquivos Java e executa os testes de persistência, análise de progresso e risco e gerenciadores. O fluxo também é executado em solicitações de integração direcionadas à branch `main`.
+Para executar os testes automatizados:
+
+```bash
+java -cp out testes.TestePersistencia
+java -cp out testes.TesteAnalise
+java -cp out testes.TesteGerenciadores
+```
+
+O GitHub Actions também compila os arquivos Java e executa os testes de persistência, análise de progresso e risco e gerenciadores. O fluxo é executado em solicitações de integração direcionadas à branch `main`.
