@@ -43,10 +43,9 @@ public class ProjetoManager {
     public void remover(Projeto projeto) {
         if (!projetos.remove(projeto)) throw new IllegalArgumentException("Projeto não encontrado.");
         Disciplina disciplina = projeto.getDisciplina();
-        for (Tarefa tarefa : projeto.listarTarefas()) {
+        List<Tarefa> tarefas = List.copyOf(projeto.listarTarefas());
+        for (Tarefa tarefa : tarefas) {
             disciplina.removerAtividade(tarefa);
-        }
-        for (Tarefa tarefa : projeto.listarTarefas()) {
             projeto.removerTarefa(tarefa);
         }
         disciplina.removerAtividade(projeto);
