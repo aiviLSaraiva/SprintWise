@@ -30,7 +30,7 @@ public class TesteGerenciadores {
         DisciplinaManager disciplinasManager = new DisciplinaManager(disciplinas);
         ProjetoManager projetosManager = new ProjetoManager(projetos);
         TarefaManager tarefasManager = new TarefaManager(projetos, componentes);
-        EventoManager eventosManager = new EventoManager(eventos);
+        EventoManager eventosManager = new EventoManager(eventos, componentes);
 
         Disciplina semProfessor = new Disciplina("Cálculo", "", "CALC1");
         disciplinasManager.cadastrar(semProfessor);
@@ -66,6 +66,23 @@ public class TesteGerenciadores {
                 || tarefasManager.filtrarPorPeriodo(hoje, hoje.plusDays(7)).size() != 1) {
             throw new AssertionError("Cadastro, edição ou filtros de tarefa falharam.");
         }
+
+        boolean bloqueouEventoSemComponente = false;
+        try {
+            eventosManager.cadastrar(new Evento("Sem vínculo", "", hoje.plusDays(1), null, null));
+        } catch (IllegalArgumentException esperado) {
+            bloqueouEventoSemComponente = true;
+        }
+        if (!bloqueouEventoSemComponente) throw new AssertionError("Evento sem componente deveria ser bloqueado.");
+
+        boolean bloqueouComponenteNaoCadastrado = false;
+        try {
+            eventosManager.cadastrar(new Evento("Componente inválido", "", hoje.plusDays(1), null,
+                    new Disciplina("Não cadastrada", "Professor", "NOVA")));
+        } catch (IllegalArgumentException esperado) {
+            bloqueouComponenteNaoCadastrado = true;
+        }
+        if (!bloqueouComponenteNaoCadastrado) throw new AssertionError("Evento em componente não cadastrado deveria ser bloqueado.");
 
         Evento evento = new Evento("Apresentação", "Entrega do projeto",
                 hoje.plusDays(3), LocalTime.of(10, 0), poo);
