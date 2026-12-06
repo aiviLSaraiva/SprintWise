@@ -32,6 +32,7 @@ Esta lista reúne verificações que a equipe deverá fazer durante o desenvolvi
 - [ ] Salvar disciplinas, projetos, tarefas e eventos.
 - [ ] Fechar e abrir o programa e conferir se os dados continuam salvos.
 - [ ] Conferir se as ligações entre os dados foram mantidas.
+- [x] Testes automatizados detectam erros ao ler um arquivo corrompido e ao salvar em um destino inválido.
 - [ ] Mostrar uma mensagem compreensível quando houver erro ao ler ou salvar um arquivo.
 
 ## Menus e consultas
