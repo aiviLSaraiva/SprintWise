@@ -89,12 +89,22 @@ public class TesteGerenciadores {
         Tarefa tarefaVinculada = new Tarefa("Relatório", "",
                 hoje.plusDays(4), "Baixa", "Pendente", poo, projetoComTarefa);
         tarefasManager.cadastrar(projetoComTarefa, tarefaVinculada);
+        boolean bloqueouProjetoComTarefas = false;
+        try {
+            projetosManager.remover(projetoComTarefa);
+        } catch (IllegalArgumentException esperado) {
+            bloqueouProjetoComTarefas = true;
+        }
+        if (!bloqueouProjetoComTarefas) {
+            throw new AssertionError("Não deveria excluir projeto com tarefas vinculadas.");
+        }
+        tarefasManager.remover(projetoComTarefa, tarefaVinculada);
         projetosManager.remover(projetoComTarefa);
 
         if (projetos.contains(projetoComTarefa)
                 || poo.getAtividades().contains(projetoComTarefa)
                 || poo.getAtividades().contains(tarefaVinculada)) {
-            throw new AssertionError("Exclusão de projeto não removeu suas associações.");
+            throw new AssertionError("A exclusão do projeto deixou associações pendentes.");
         }
 
         boolean bloqueouExclusao = false;
