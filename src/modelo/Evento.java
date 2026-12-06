@@ -48,7 +48,7 @@ public class Evento extends Atividade {
     }
 
     private void validarDataHora(LocalDate data, LocalTime hora) {
-        if (data == null && hora != null) throw new IllegalArgumentException("Informe uma data antes de definir o horário.");
+        if (data == null) throw new IllegalArgumentException("A data do evento é obrigatória.");
     }
 
     @Override
