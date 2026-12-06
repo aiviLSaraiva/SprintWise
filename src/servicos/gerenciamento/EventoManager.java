@@ -60,6 +60,24 @@ public class EventoManager {
         return List.copyOf(resultado);
     }
 
+    public List<Evento> listarPorTipo(modelo.TipoEvento tipo) {
+        if (tipo == null) throw new IllegalArgumentException("O tipo do evento não pode ser nulo.");
+        List<Evento> resultado = new ArrayList<>();
+        for (Evento evento : listar()) {
+            if (evento.getTipo() == tipo) resultado.add(evento);
+        }
+        return List.copyOf(resultado);
+    }
+
+    public List<Evento> listarPorDisciplina(Disciplina disciplina) {
+        if (disciplina == null) throw new IllegalArgumentException("A disciplina não pode ser nula.");
+        List<Evento> resultado = new ArrayList<>();
+        for (Evento evento : listar()) {
+            if (evento.getDisciplina() == disciplina) resultado.add(evento);
+        }
+        return List.copyOf(resultado);
+    }
+
     private void validar(String titulo, LocalDate data, LocalTime hora) {
         if (titulo == null || titulo.isBlank()) throw new IllegalArgumentException("O título do evento não pode ser vazio.");
         if (data == null && hora != null) throw new IllegalArgumentException("Informe uma data antes de definir o horário.");
