@@ -94,6 +94,7 @@ public class TelaPrincipal extends JFrame {
     private JLabel resumoRisco;
     private JLabel resumoConclusao;
     private JComboBox<String> filtroConsulta;
+    private JComboBox<Object> filtroComponenteConsulta;
     private JTextField campoConsulta;
     private DefaultListModel<String> modeloResultadosConsulta = new DefaultListModel<String>();
     private JList<Disciplina> listaDisciplinas;
@@ -362,17 +363,22 @@ public class TelaPrincipal extends JFrame {
         topo.add(titulo);
         topo.add(descricao);
 
-        JPanel controles = new JPanel(new BorderLayout(8, 0));
+        JPanel controles = new JPanel(new GridLayout(1, 4, 8, 0));
         controles.setOpaque(false);
-        filtroConsulta = new JComboBox<String>(new String[] {"Tudo", "Disciplinas", "Projetos", "Tarefas"});
+        filtroConsulta = new JComboBox<String>(
+                new String[] {"Tudo", "Disciplinas", "Projetos", "Tarefas", "Eventos"});
+        filtroComponenteConsulta = new JComboBox<Object>();
+        atualizarComponentesConsulta();
         campoConsulta = new JTextField();
-        campoConsulta.setToolTipText("Digite o nome que deseja procurar");
+        campoConsulta.setToolTipText("Digite o nome ou selecione um componente");
         JButton pesquisar = new JButton("Pesquisar");
         pesquisar.addActionListener(acao -> realizarConsulta());
         campoConsulta.addActionListener(acao -> realizarConsulta());
-        controles.add(filtroConsulta, BorderLayout.WEST);
-        controles.add(campoConsulta, BorderLayout.CENTER);
-        controles.add(pesquisar, BorderLayout.EAST);
+        filtroComponenteConsulta.addActionListener(acao -> realizarConsulta());
+        controles.add(filtroConsulta);
+        controles.add(filtroComponenteConsulta);
+        controles.add(campoConsulta);
+        controles.add(pesquisar);
         topo.add(controles);
 
         JList<String> resultados = new JList<String>(modeloResultadosConsulta);
@@ -387,16 +393,36 @@ public class TelaPrincipal extends JFrame {
         return painel;
     }
 
+    private void atualizarComponentesConsulta() {
+        if (filtroComponenteConsulta == null) return;
+        Object selecionado = filtroComponenteConsulta.getSelectedItem();
+        filtroComponenteConsulta.removeAllItems();
+        filtroComponenteConsulta.addItem("Todos os componentes");
+        for (Componente componente : componentes) {
+            filtroComponenteConsulta.addItem(componente);
+        }
+        if (selecionado instanceof Componente && componentes.contains(selecionado)) {
+            filtroComponenteConsulta.setSelectedItem(selecionado);
+        } else {
+            filtroComponenteConsulta.setSelectedIndex(0);
+        }
+    }
+
     private void realizarConsulta() {
         if (filtroConsulta == null || campoConsulta == null) return;
+        atualizarComponentesConsulta();
         modeloResultadosConsulta.clear();
         String termo = campoConsulta.getText().trim().toLowerCase();
         String tipo = (String) filtroConsulta.getSelectedItem();
+        Object selecionado = filtroComponenteConsulta.getSelectedItem();
+        Componente componenteSelecionado = selecionado instanceof Componente
+                ? (Componente) selecionado : null;
 
         if ("Tudo".equals(tipo) || "Disciplinas".equals(tipo)) {
             for (Disciplina disciplina : disciplinas) {
-                if (termo.isEmpty() || disciplina.getNome().toLowerCase().contains(termo)
-                        || disciplina.getCodigo().toLowerCase().contains(termo)) {
+                if ((componenteSelecionado == null || componenteSelecionado == disciplina)
+                        && (termo.isEmpty() || disciplina.getNome().toLowerCase().contains(termo)
+                        || disciplina.getCodigo().toLowerCase().contains(termo))) {
                     modeloResultadosConsulta.addElement("Disciplina: " + disciplina.getNome()
                             + " | Código: " + disciplina.getCodigo());
                 }
@@ -404,7 +430,8 @@ public class TelaPrincipal extends JFrame {
         }
         if ("Tudo".equals(tipo) || "Projetos".equals(tipo)) {
             for (Projeto projeto : projetos) {
-                if (termo.isEmpty() || projeto.getTitulo().toLowerCase().contains(termo)) {
+                if ((componenteSelecionado == null || projeto.getComponente() == componenteSelecionado)
+                        && (termo.isEmpty() || projeto.getTitulo().toLowerCase().contains(termo))) {
                     modeloResultadosConsulta.addElement("Projeto: " + projeto.getTitulo()
                             + " | Componente: " + nomeComponente(projeto.getComponente()));
                 }
@@ -412,12 +439,26 @@ public class TelaPrincipal extends JFrame {
         }
         if ("Tudo".equals(tipo) || "Tarefas".equals(tipo)) {
             for (Tarefa tarefa : gerenciadorTarefas.listarTodas()) {
-                if (termo.isEmpty() || tarefa.getTitulo().toLowerCase().contains(termo)) {
+                if ((componenteSelecionado == null || tarefa.getComponente() == componenteSelecionado)
+                        && (termo.isEmpty() || tarefa.getTitulo().toLowerCase().contains(termo))) {
                     String projeto = tarefa.getProjeto() == null
                             ? "Sem projeto" : tarefa.getProjeto().getTitulo();
                     modeloResultadosConsulta.addElement("Tarefa: " + tarefa.getTitulo()
                             + " | Projeto: " + projeto
+                            + " | Componente: " + nomeComponente(tarefa.getComponente())
                             + " | Status: " + tarefa.getStatus());
+                }
+            }
+        }
+        if ("Tudo".equals(tipo) || "Eventos".equals(tipo)) {
+            for (Evento evento : eventos) {
+                if ((componenteSelecionado == null || evento.getComponente() == componenteSelecionado)
+                        && (termo.isEmpty() || evento.getTitulo().toLowerCase().contains(termo))) {
+                    String data = evento.getData() == null ? "Sem data" : evento.getData().toString();
+                    modeloResultadosConsulta.addElement("Evento: " + evento.getTitulo()
+                            + " | Tipo: " + evento.getTipo()
+                            + " | Data: " + data
+                            + " | Componente: " + nomeComponente(evento.getComponente()));
                 }
             }
         }
@@ -1388,6 +1429,7 @@ public class TelaPrincipal extends JFrame {
         gerenciadorDeTelas.show(areaDeConteudo, chave);
         atualizarNavegacao(chave);
         if ("inicio".equals(chave)) atualizarResumo();
+        if ("consultas".equals(chave)) realizarConsulta();
     }
 
     private void atualizarNavegacao(String chave) {
