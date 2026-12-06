@@ -35,6 +35,8 @@ import javax.swing.UIManager;
 import javax.swing.border.EmptyBorder;
 
 import modelo.Disciplina;
+import modelo.Componente;
+import modelo.Extracurricular;
 import modelo.Evento;
 import modelo.Projeto;
 import modelo.Prova;
@@ -44,6 +46,7 @@ import gerenciamento.DisciplinaManager;
 import gerenciamento.ProjetoManager;
 import gerenciamento.TarefaManager;
 import gerenciamento.EventoManager;
+import gerenciamento.ExtracurricularManager;
 import analise.AnalisadorProgresso;
 import analise.AnalisadorRisco;
 import analise.NivelRisco;
@@ -66,6 +69,9 @@ public class TelaPrincipal extends JFrame {
     private final JLabel tituloDaPagina = new JLabel("Visão geral");
     private final Map<String, JButton> botoesDeNavegacao = new LinkedHashMap<String, JButton>();
     private final List<Disciplina> disciplinas = new ArrayList<Disciplina>();
+    private final List<Extracurricular> extracurriculares = new ArrayList<Extracurricular>();
+    private final DefaultListModel<Extracurricular> modeloListaExtracurriculares = new DefaultListModel<Extracurricular>();
+    private JList<Extracurricular> listaExtracurriculares;
     private final DefaultListModel<Disciplina> modeloListaDisciplinas = new DefaultListModel<Disciplina>();
     private final List<Projeto> projetos = new ArrayList<Projeto>();
     private final DefaultListModel<Projeto> modeloListaProjetos = new DefaultListModel<Projeto>();
@@ -75,6 +81,7 @@ public class TelaPrincipal extends JFrame {
     private final ProjetoManager gerenciadorProjetos = new ProjetoManager(projetos);
     private final TarefaManager gerenciadorTarefas = new TarefaManager(projetos);
     private final EventoManager gerenciadorEventos = new EventoManager(eventos);
+    private final ExtracurricularManager gerenciadorExtracurriculares = new ExtracurricularManager(extracurriculares);
     private final DefaultListModel<Evento> modeloListaEventos = new DefaultListModel<Evento>();
     private JList<Evento> listaEventos;
     private JLabel resumoPendentes;
@@ -107,6 +114,7 @@ public class TelaPrincipal extends JFrame {
             DadosProjeto dados = GerenciadorArquivos.carregar();
             if (dados != null) {
                 disciplinas.addAll(dados.getDisciplinas());
+                extracurriculares.addAll(dados.getExtracurriculares());
                 projetos.addAll(dados.getProjetos());
                 eventos.addAll(dados.getEventos());
             }
@@ -118,7 +126,7 @@ public class TelaPrincipal extends JFrame {
     }
 
     private void salvarDados() {
-        DadosProjeto dados = new DadosProjeto(disciplinas, projetos, eventos);
+        DadosProjeto dados = new DadosProjeto(disciplinas, projetos, eventos, extracurriculares);
         try {
             GerenciadorArquivos.salvar(dados);
         } catch (IOException erro) {
@@ -158,6 +166,7 @@ public class TelaPrincipal extends JFrame {
 
         adicionarBotaoDeNavegacao(menuLateral, "inicio", "Visão geral");
         adicionarBotaoDeNavegacao(menuLateral, "disciplinas", "Disciplinas");
+        adicionarBotaoDeNavegacao(menuLateral, "extras", "Atividades extras");
         adicionarBotaoDeNavegacao(menuLateral, "projetos", "Projetos e tarefas");
         adicionarBotaoDeNavegacao(menuLateral, "eventos", "Eventos");
         adicionarBotaoDeNavegacao(menuLateral, "consultas", "Consultas");
@@ -209,6 +218,7 @@ public class TelaPrincipal extends JFrame {
     private void registrarTelas() {
         areaDeConteudo.add(criarTelaInicial(), "inicio");
         areaDeConteudo.add(criarTelaDisciplinas(), "disciplinas");
+        areaDeConteudo.add(criarTelaExtracurriculares(), "extras");
         areaDeConteudo.add(criarTelaProjetosTarefas(), "projetos");
         areaDeConteudo.add(criarTelaEventos(), "eventos");
         areaDeConteudo.add(criarTelaConsultas(), "consultas");
@@ -586,6 +596,86 @@ public class TelaPrincipal extends JFrame {
         }
     }
 
+
+    private JPanel criarTelaExtracurriculares() {
+        JPanel painel = new JPanel(new BorderLayout(0, 18));
+        painel.setOpaque(false);
+        JLabel titulo = new JLabel("Atividades extracurriculares");
+        titulo.setFont(new Font("SansSerif", Font.BOLD, 22));
+        titulo.setForeground(TEXTO);
+        JButton adicionar = new JButton("Adicionar atividade");
+        adicionar.addActionListener(acao -> abrirFormularioExtracurricular(null));
+        JPanel topo = new JPanel(new BorderLayout());
+        topo.setOpaque(false);
+        topo.add(titulo, BorderLayout.WEST);
+        topo.add(adicionar, BorderLayout.EAST);
+
+        listaExtracurriculares = new JList<Extracurricular>(modeloListaExtracurriculares);
+        listaExtracurriculares.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        listaExtracurriculares.setFixedCellHeight(48);
+        JScrollPane rolagem = new JScrollPane(listaExtracurriculares);
+        JButton editar = new JButton("Editar");
+        JButton excluir = new JButton("Excluir");
+        editar.addActionListener(acao -> {
+            Extracurricular selecionada = listaExtracurriculares.getSelectedValue();
+            if (selecionada == null) {
+                JOptionPane.showMessageDialog(this, "Selecione uma atividade para editar.");
+            } else abrirFormularioExtracurricular(selecionada);
+        });
+        excluir.addActionListener(acao -> {
+            Extracurricular selecionada = listaExtracurriculares.getSelectedValue();
+            if (selecionada == null) {
+                JOptionPane.showMessageDialog(this, "Selecione uma atividade para excluir.");
+                return;
+            }
+            try {
+                gerenciadorExtracurriculares.remover(selecionada);
+                atualizarListaExtracurriculares();
+                salvarDados();
+            } catch (IllegalArgumentException erro) {
+                JOptionPane.showMessageDialog(this, erro.getMessage(), "Não foi possível excluir", JOptionPane.WARNING_MESSAGE);
+            }
+        });
+        JPanel acoes = new JPanel(new GridLayout(1, 2, 10, 0));
+        acoes.setOpaque(false);
+        acoes.add(editar);
+        acoes.add(excluir);
+        painel.add(topo, BorderLayout.NORTH);
+        painel.add(rolagem, BorderLayout.CENTER);
+        painel.add(acoes, BorderLayout.SOUTH);
+        atualizarListaExtracurriculares();
+        return painel;
+    }
+
+    private void abrirFormularioExtracurricular(Extracurricular atividade) {
+        JTextField nome = new JTextField(atividade == null ? "" : atividade.getNome(), 22);
+        JTextField descricao = new JTextField(atividade == null ? "" : atividade.getDescricao(), 22);
+        JPanel formulario = new JPanel(new GridLayout(0, 2, 8, 10));
+        formulario.add(new JLabel("Nome:"));
+        formulario.add(nome);
+        formulario.add(new JLabel("Descrição:"));
+        formulario.add(descricao);
+        int resposta = JOptionPane.showConfirmDialog(this, formulario,
+                atividade == null ? "Nova atividade extracurricular" : "Editar atividade extracurricular",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (resposta != JOptionPane.OK_OPTION) return;
+        try {
+            if (atividade == null) {
+                gerenciadorExtracurriculares.cadastrar(new Extracurricular(nome.getText().trim(), descricao.getText().trim()));
+            } else {
+                gerenciadorExtracurriculares.editar(atividade, nome.getText().trim(), descricao.getText().trim());
+            }
+            atualizarListaExtracurriculares();
+            salvarDados();
+        } catch (IllegalArgumentException erro) {
+            JOptionPane.showMessageDialog(this, erro.getMessage(), "Não foi possível salvar", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    private void atualizarListaExtracurriculares() {
+        modeloListaExtracurriculares.clear();
+        for (Extracurricular atividade : extracurriculares) modeloListaExtracurriculares.addElement(atividade);
+    }
 
     private JPanel criarTelaProjetosTarefas() {
         JPanel painel = new JPanel(new BorderLayout(0, 16));
@@ -1170,6 +1260,8 @@ public class TelaPrincipal extends JFrame {
             titulo = "Visão geral";
         } else if ("disciplinas".equals(chave)) {
             titulo = "Disciplinas";
+        } else if ("extras".equals(chave)) {
+            titulo = "Atividades extras";
         } else if ("projetos".equals(chave)) {
             titulo = "Projetos e tarefas";
         } else if ("eventos".equals(chave)) {
