@@ -11,6 +11,7 @@ import gerenciamento.ExtracurricularManager;
 import gerenciamento.ProjetoManager;
 import gerenciamento.TarefaManager;
 import modelo.Disciplina;
+import modelo.Componente;
 import modelo.Evento;
 import modelo.Extracurricular;
 import modelo.Projeto;
@@ -24,14 +25,16 @@ public class TesteGerenciadores {
         List<Disciplina> disciplinas = new ArrayList<>();
         List<Projeto> projetos = new ArrayList<>();
         List<Evento> eventos = new ArrayList<>();
+        List<Componente> componentes = new ArrayList<>();
 
         DisciplinaManager disciplinasManager = new DisciplinaManager(disciplinas);
         ProjetoManager projetosManager = new ProjetoManager(projetos);
-        TarefaManager tarefasManager = new TarefaManager(projetos);
+        TarefaManager tarefasManager = new TarefaManager(projetos, componentes);
         EventoManager eventosManager = new EventoManager(eventos);
 
         Disciplina poo = new Disciplina("POO", "Professor A", "POO1");
         disciplinasManager.cadastrar(poo);
+        componentes.add(poo);
         disciplinasManager.editar(poo, "Programação Orientada a Objetos", "Professor B", "POO1");
 
         LocalDate hoje = LocalDate.of(2026, 12, 6);
@@ -108,6 +111,7 @@ public class TesteGerenciadores {
         ExtracurricularManager extrasManager = new ExtracurricularManager(extras);
         Extracurricular pesquisa = new Extracurricular("Iniciação científica", "Pesquisa acadêmica");
         extrasManager.cadastrar(pesquisa);
+        componentes.add(pesquisa);
         extrasManager.editar(pesquisa, "Pesquisa", "Projeto de pesquisa");
         Tarefa tarefaExtra = new Tarefa("Ler artigo", "Leitura",
                 hoje.plusDays(2), "Baixa", "Pendente", pesquisa, null);
@@ -127,6 +131,7 @@ public class TesteGerenciadores {
                 hoje.plusDays(3), "Média", "Em andamento");
         tarefasManager.remover(tarefaExtra);
         extrasManager.remover(pesquisa);
+        componentes.remove(pesquisa);
 
         Projeto independente = new Projeto("Projeto pessoal", "Sem componente",
                 hoje.plusDays(8), hoje, null);
