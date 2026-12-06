@@ -38,6 +38,9 @@ import modelo.Disciplina;
 import modelo.Evento;
 import modelo.Projeto;
 import modelo.Tarefa;
+import analise.AnalisadorProgresso;
+import analise.AnalisadorRisco;
+import analise.NivelRisco;
 import persistencia.DadosProjeto;
 import persistencia.GerenciadorArquivos;
 
@@ -264,23 +267,28 @@ public class TelaPrincipal extends JFrame {
         if (resumoPendentes == null) return;
         LocalDate hoje = LocalDate.now();
         LocalDate limite = hoje.plusDays(7);
-        int pendentes = 0, atrasadas = 0, proximas = 0, concluidas = 0;
-        int totalTarefas = 0, eventosProximos = 0, projetosEmAtencao = 0;
+        int pendentes = 0, atrasadas = 0, proximas = 0;
+        int concluidas = 0, totalTarefas = 0, eventosProximos = 0;
+        AnalisadorProgresso analisadorProgresso = new AnalisadorProgresso();
+        AnalisadorRisco analisadorRisco = new AnalisadorRisco();
+        int projetosEmAtencao = 0;
 
         for (Projeto projeto : projetos) {
-            int tarefasEmAberto = 0;
+            totalTarefas += analisadorProgresso.totalTarefas(projeto);
+            concluidas += analisadorProgresso.tarefasConcluidas(projeto);
             for (Tarefa tarefa : projeto.listarTarefas()) {
-                totalTarefas++;
-                if ("Concluída".equalsIgnoreCase(tarefa.getStatus())) {
-                    concluidas++;
-                } else {
-                    tarefasEmAberto++;
+                if (!AnalisadorProgresso.tarefaConcluida(tarefa)) {
                     pendentes++;
-                    if (tarefa.getPrazoEntrega().isBefore(hoje)) atrasadas++;
-                    else if (!tarefa.getPrazoEntrega().isAfter(limite)) proximas++;
+                    if (analisadorRisco.tarefaAtrasada(tarefa, hoje)) {
+                        atrasadas++;
+                    } else if (!tarefa.getPrazoEntrega().isAfter(limite)) {
+                        proximas++;
+                    }
                 }
             }
-            if (tarefasEmAberto > 0 && !projeto.getPrazoFinal().isAfter(limite)) {
+
+            NivelRisco risco = analisadorRisco.classificar(projeto, hoje).getNivel();
+            if (risco == NivelRisco.ALTO || risco == NivelRisco.MEDIO) {
                 projetosEmAtencao++;
             }
         }
