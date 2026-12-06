@@ -38,6 +38,10 @@ import modelo.Disciplina;
 import modelo.Evento;
 import modelo.Projeto;
 import modelo.Tarefa;
+import gerenciamento.DisciplinaManager;
+import gerenciamento.ProjetoManager;
+import gerenciamento.TarefaManager;
+import gerenciamento.EventoManager;
 import analise.AnalisadorProgresso;
 import analise.AnalisadorRisco;
 import analise.NivelRisco;
@@ -65,6 +69,10 @@ public class TelaPrincipal extends JFrame {
     private final DefaultListModel<Projeto> modeloListaProjetos = new DefaultListModel<Projeto>();
     private final DefaultListModel<Tarefa> modeloListaTarefas = new DefaultListModel<Tarefa>();
     private final List<Evento> eventos = new ArrayList<Evento>();
+    private final DisciplinaManager gerenciadorDisciplinas = new DisciplinaManager(disciplinas);
+    private final ProjetoManager gerenciadorProjetos = new ProjetoManager(projetos);
+    private final TarefaManager gerenciadorTarefas = new TarefaManager(projetos);
+    private final EventoManager gerenciadorEventos = new EventoManager(eventos);
     private final DefaultListModel<Evento> modeloListaEventos = new DefaultListModel<Evento>();
     private JList<Evento> listaEventos;
     private JLabel resumoPendentes;
@@ -518,15 +526,18 @@ public class TelaPrincipal extends JFrame {
                 return;
             }
 
-            if (disciplina == null) {
-                disciplinas.add(new Disciplina(nome, professor, codigo));
-            } else {
-                disciplina.setNome(nome);
-                disciplina.setProfessor(professor);
-                disciplina.setCodigo(codigo);
+            try {
+                if (disciplina == null) {
+                    gerenciadorDisciplinas.cadastrar(new Disciplina(nome, professor, codigo));
+                } else {
+                    gerenciadorDisciplinas.editar(disciplina, nome, professor, codigo);
+                }
+                atualizarListaDisciplinas();
+                salvarDados();
+            } catch (IllegalArgumentException erro) {
+                JOptionPane.showMessageDialog(this, erro.getMessage(),
+                        "Não foi possível salvar", JOptionPane.WARNING_MESSAGE);
             }
-            atualizarListaDisciplinas();
-            salvarDados();
         }
     }
 
@@ -551,9 +562,14 @@ public class TelaPrincipal extends JFrame {
                 "Confirmar exclusão", JOptionPane.YES_NO_OPTION);
 
         if (resposta == JOptionPane.YES_OPTION) {
-            disciplinas.remove(selecionada);
-            atualizarListaDisciplinas();
-            salvarDados();
+            try {
+                gerenciadorDisciplinas.remover(selecionada);
+                atualizarListaDisciplinas();
+                salvarDados();
+            } catch (IllegalArgumentException erro) {
+                JOptionPane.showMessageDialog(this, erro.getMessage(),
+                        "Não foi possível excluir", JOptionPane.WARNING_MESSAGE);
+            }
         }
     }
 
@@ -747,12 +763,9 @@ public class TelaPrincipal extends JFrame {
                 if (projeto == null) {
                     Projeto novoProjeto = new Projeto(titulo, descricao, dataFinal,
                             LocalDate.now(), disciplina);
-                    projetos.add(novoProjeto);
-                    disciplina.adicionarAtividade(novoProjeto);
+                    gerenciadorProjetos.cadastrar(novoProjeto);
                 } else {
-                    projeto.setTitulo(titulo);
-                    projeto.setDescricao(descricao);
-                    projeto.setPrazoFinal(dataFinal);
+                    gerenciadorProjetos.editar(projeto, titulo, descricao, dataFinal);
                 }
                 atualizarListaProjetos();
                 salvarDados();
@@ -760,6 +773,9 @@ public class TelaPrincipal extends JFrame {
                 JOptionPane.showMessageDialog(this,
                         "Digite a data no formato AAAA-MM-DD. Exemplo: 2026-12-20.",
                         "Data inválida", JOptionPane.WARNING_MESSAGE);
+            } catch (IllegalArgumentException erro) {
+                JOptionPane.showMessageDialog(this, erro.getMessage(),
+                        "Não foi possível salvar", JOptionPane.WARNING_MESSAGE);
             }
         }
     }
@@ -784,11 +800,7 @@ public class TelaPrincipal extends JFrame {
                 "Excluir o projeto e as tarefas vinculadas a ele?",
                 "Confirmar exclusão", JOptionPane.YES_NO_OPTION);
         if (resposta == JOptionPane.YES_OPTION) {
-            for (Tarefa tarefa : selecionado.listarTarefas()) {
-                selecionado.getDisciplina().removerAtividade(tarefa);
-            }
-            selecionado.getDisciplina().removerAtividade(selecionado);
-            projetos.remove(selecionado);
+            gerenciadorProjetos.remover(selecionado);
             atualizarListaProjetos();
             salvarDados();
         }
@@ -848,14 +860,11 @@ public class TelaPrincipal extends JFrame {
                             (String) campoPrioridade.getSelectedItem(),
                             (String) campoStatus.getSelectedItem(),
                             projetoSelecionado.getDisciplina(), projetoSelecionado);
-                    projetoSelecionado.adicionarTarefa(novaTarefa);
-                    projetoSelecionado.getDisciplina().adicionarAtividade(novaTarefa);
+                    gerenciadorTarefas.cadastrar(projetoSelecionado, novaTarefa);
                 } else {
-                    tarefa.setTitulo(titulo);
-                    tarefa.setDescricao(descricao);
-                    tarefa.setPrazoEntrega(dataPrazo);
-                    tarefa.setPrioridade((String) campoPrioridade.getSelectedItem());
-                    tarefa.setStatus((String) campoStatus.getSelectedItem());
+                    gerenciadorTarefas.editar(projetoSelecionado, tarefa, titulo, descricao,
+                            dataPrazo, (String) campoPrioridade.getSelectedItem(),
+                            (String) campoStatus.getSelectedItem());
                 }
                 atualizarListaTarefas();
                 salvarDados();
@@ -863,6 +872,9 @@ public class TelaPrincipal extends JFrame {
                 JOptionPane.showMessageDialog(this,
                         "Digite a data no formato AAAA-MM-DD. Exemplo: 2026-12-20.",
                         "Data inválida", JOptionPane.WARNING_MESSAGE);
+            } catch (IllegalArgumentException erro) {
+                JOptionPane.showMessageDialog(this, erro.getMessage(),
+                        "Não foi possível salvar", JOptionPane.WARNING_MESSAGE);
             }
         }
     }
@@ -888,8 +900,7 @@ public class TelaPrincipal extends JFrame {
                 "Deseja realmente excluir a tarefa " + tarefa.getTitulo() + "?",
                 "Confirmar exclusão", JOptionPane.YES_NO_OPTION);
         if (resposta == JOptionPane.YES_OPTION) {
-            projeto.removerTarefa(tarefa);
-            projeto.getDisciplina().removerAtividade(tarefa);
+            gerenciadorTarefas.remover(projeto, tarefa);
             atualizarListaTarefas();
             salvarDados();
         }
@@ -1033,15 +1044,9 @@ public class TelaPrincipal extends JFrame {
                 if (evento == null) {
                     Disciplina disciplina = (Disciplina) campoDisciplina.getSelectedItem();
                     Evento novoEvento = new Evento(titulo, descricao, dataEvento, horaEvento, disciplina);
-                    eventos.add(novoEvento);
-                    if (disciplina != null) {
-                        disciplina.adicionarAtividade(novoEvento);
-                    }
+                    gerenciadorEventos.cadastrar(novoEvento);
                 } else {
-                    evento.setTitulo(titulo);
-                    evento.setDescricao(descricao);
-                    evento.setData(dataEvento);
-                    evento.setHora(horaEvento);
+                    gerenciadorEventos.editar(evento, titulo, descricao, dataEvento, horaEvento);
                 }
                 atualizarListaEventos();
                 salvarDados();
@@ -1049,6 +1054,9 @@ public class TelaPrincipal extends JFrame {
                 JOptionPane.showMessageDialog(this,
                         "Confira a data (AAAA-MM-DD) e o horário (HH:MM).",
                         "Data ou horário inválido", JOptionPane.WARNING_MESSAGE);
+            } catch (IllegalArgumentException erro) {
+                JOptionPane.showMessageDialog(this, erro.getMessage(),
+                        "Não foi possível salvar", JOptionPane.WARNING_MESSAGE);
             }
         }
     }
@@ -1072,10 +1080,7 @@ public class TelaPrincipal extends JFrame {
                 "Deseja realmente excluir o evento " + selecionado.getTitulo() + "?",
                 "Confirmar exclusão", JOptionPane.YES_NO_OPTION);
         if (resposta == JOptionPane.YES_OPTION) {
-            if (selecionado.getDisciplina() != null) {
-                selecionado.getDisciplina().removerAtividade(selecionado);
-            }
-            eventos.remove(selecionado);
+            gerenciadorEventos.remover(selecionado);
             atualizarListaEventos();
             salvarDados();
         }
