@@ -35,16 +35,19 @@ public class TesteGerenciadores {
         Disciplina poo = new Disciplina("POO", "Professor A", "POO1");
         disciplinasManager.cadastrar(poo);
         componentes.add(poo);
+        if (disciplinasManager.buscar("POO1") != poo) throw new AssertionError("Busca de disciplina falhou.");
         disciplinasManager.editar(poo, "Programação Orientada a Objetos", "Professor B", "POO1");
 
         LocalDate hoje = LocalDate.of(2026, 12, 6);
         Projeto projeto = new Projeto("SprintWise", "Projeto da disciplina",
                 hoje.plusDays(20), hoje, poo);
         projetosManager.cadastrar(projeto);
+        if (projetosManager.buscar("SprintWise") != projeto) throw new AssertionError("Busca de projeto falhou.");
 
         Tarefa tarefa = new Tarefa("Interface", "Criar telas",
                 hoje.plusDays(5), "Alta", "Pendente", poo, projeto);
         tarefasManager.cadastrar(projeto, tarefa);
+        if (tarefasManager.buscar("Interface", projeto, poo) != tarefa) throw new AssertionError("Busca de tarefa falhou.");
         tarefasManager.editar(projeto, tarefa, "Interface Swing", "Finalizar telas",
                 hoje.plusDays(6), "Média", "Em andamento");
 
