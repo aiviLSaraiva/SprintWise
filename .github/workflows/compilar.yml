@@ -25,3 +25,6 @@ jobs:
           find src -name "*.java" > fontes.txt
           mkdir -p out
           javac -encoding UTF-8 -d out @fontes.txt
+
+      - name: Executar testes RF01 e RF02
+        run: java -cp out testes.TesteRF01RF02
