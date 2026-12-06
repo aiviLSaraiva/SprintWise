@@ -31,7 +31,7 @@ De acordo com a proposta de projeto, a aplicação será desenvolvida em **Java*
 | Interface inicial | Menus de terminal |
 | Interface gráfica | Apenas se houver exigência |
 
-As instruções de compilação e execução serão adicionadas quando a estrutura e as ferramentas do projeto estiverem definidas.
+A compilação do código-fonte e a execução dos testes automatizados são verificadas pelo GitHub Actions, utilizando Java 17. O fluxo é executado automaticamente após alterações na branch `main` e em solicitações de integração direcionadas a ela.
 
 ## 3. Funcionalidades (requisitos funcionais)
 
@@ -126,7 +126,7 @@ A proposta distribui os módulos entre três integrantes. A participação em te
 
 ## 8. Organização dos arquivos
 
-O código fica em `src/classes`, `src/servicos`, `src/menus` e `src/persistencia`. Os testes ficam em `testes`, os dados salvos em `data` e os documentos em `docs`. O arquivo [docs/ARQUITETURA.md](docs/ARQUITETURA.md) explica cada pasta.
+O código-fonte está organizado em `src/classes` e `src/servicos`, com diretórios previstos para `src/menus` e `src/persistencia`. Os testes automatizados ficam em `src/testes`, os dados salvos em `data` e os documentos em `docs`. O arquivo [docs/ARQUITETURA.md](docs/ARQUITETURA.md) explica a organização do projeto.
 
 ## 9. Como trabalhar no GitHub
 
