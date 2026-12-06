@@ -480,7 +480,7 @@ public class TelaPrincipal extends JFrame {
                         || tarefa.getComponente() == componenteSelecionado;
                 boolean projetoCorreto = projetoSelecionado == null
                         || tarefa.getProjeto() == projetoSelecionado;
-                boolean tituloCorreto = !"Tarefas".equals(tipo)
+                boolean tituloCorreto = !("Tudo".equals(tipo) || "Tarefas".equals(tipo))
                         || termo.isEmpty() || tarefa.getTitulo().toLowerCase().contains(termoMinusculo);
                 if (componenteCorreto && projetoCorreto && tituloCorreto) {
                     String nomeProjeto = tarefa.getProjeto() == null
