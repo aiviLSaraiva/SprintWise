@@ -1,158 +1,81 @@
 package gerenciamento;
 
-import excecoes.*;
-
-import modelo.Projeto;
-import modelo.Componente;
-import modelo.Tarefa;
-import modelo.Atividade;
-
 import java.time.LocalDate;
 import java.util.List;
-import java.util.ArrayList;
+import modelo.Componente;
+import modelo.Projeto;
+import modelo.Tarefa;
 
 public class ProjetoManager {
+    private final List<Projeto> projetos;
 
-    private List<Projeto> projetos;
-
-    public ProjetoManager() {
-        this.projetos = new ArrayList<>();
+    public ProjetoManager(List<Projeto> projetos) {
+        if (projetos == null) throw new IllegalArgumentException("A lista de projetos não pode ser nula.");
+        this.projetos = projetos;
     }
 
-    public void cadastrarProjeto(Projeto novo)
-            throws ProjetoDuplicadoException,
-                   AtividadeDuplicadaException {
+    public void cadastrar(Projeto projeto) {
+        if (projeto == null) throw new IllegalArgumentException("O projeto não pode ser nulo.");
+        validarTitulo(projeto.getTitulo());
+        validarPrazo(projeto.getPrazoFinal(), projeto.getDataCriacao());
+        verificarTitulo(projeto, projeto.getTitulo());
+        Componente componente = projeto.getComponente();
+        if (componente != null) componente.adicionarAtividade(projeto);
+        projetos.add(projeto);
+    }
 
-        if (novo == null) {
-            throw new IllegalArgumentException(
-                "O projeto não pode ser nulo.");
-        }
-
-        if (novo.getTitulo() == null || novo.getTitulo().isBlank()) {
-            throw new IllegalArgumentException(
-                "O título do projeto não pode ser vazio.");
-        }
-
+    public Projeto buscar(String titulo) {
+        if (titulo == null || titulo.isBlank()) throw new IllegalArgumentException("Informe o título do projeto.");
         for (Projeto projeto : projetos) {
-            if (projeto.getTitulo().equalsIgnoreCase(
-                    novo.getTitulo())) {
+            if (projeto.getTitulo().equalsIgnoreCase(titulo)) return projeto;
+        }
+        throw new IllegalArgumentException("Projeto não encontrado.");
+    }
 
-                throw new ProjetoDuplicadoException(
-                    "Já existe um projeto com esse título.");
+    public void editar(Projeto projeto, String titulo, String descricao, LocalDate prazoFinal) {
+        if (!projetos.contains(projeto)) throw new IllegalArgumentException("Projeto não encontrado.");
+        validarTitulo(titulo);
+        validarPrazo(prazoFinal, projeto.getDataCriacao());
+        verificarTitulo(projeto, titulo);
+        for (Tarefa tarefa : projeto.listarTarefas()) {
+            if (tarefa.getPrazoEntrega().isAfter(prazoFinal)) {
+                throw new IllegalArgumentException("O prazo final não pode ser anterior ao prazo de uma tarefa.");
             }
         }
-
-        if (novo.getComponente() != null) {
-            novo.getComponente().adicionarAtividade(novo);
-        }
-
-        this.projetos.add(novo);
+        Componente componente = projeto.getComponente();
+        if (componente != null) componente.alterarTituloAtividade(projeto, titulo);
+        else projeto.setTitulo(titulo);
+        projeto.setDescricao(descricao);
+        projeto.setPrazoFinal(prazoFinal);
     }
 
-    public Projeto buscarProjeto(String titulo)
-            throws ProjetoNaoEncontradoException {
-
-        if (titulo == null || titulo.isBlank()) {
-            throw new IllegalArgumentException(
-                "O título não pode ser vazio.");
-        }
-
-        for (Projeto projeto : projetos) {
-            if (projeto.getTitulo().equalsIgnoreCase(titulo)) {
-                return projeto;
-            }
-        }
-
-        throw new ProjetoNaoEncontradoException(
-            "Projeto não encontrado.");
-    }
-
-    public void removerProjeto(Projeto projeto)
-            throws ProjetoNaoEncontradoException,
-                   ProjetoComTarefasException,
-                   AtividadeNaoEncontradaException {
-
-        if (projeto == null || !projetos.contains(projeto)) {
-            throw new ProjetoNaoEncontradoException(
-                "Projeto não cadastrado.");
-        }
-
+    public void remover(Projeto projeto) {
+        if (!projetos.contains(projeto)) throw new IllegalArgumentException("Projeto não encontrado.");
         if (!projeto.listarTarefas().isEmpty()) {
-            throw new ProjetoComTarefasException(
-                "Não é possível remover um projeto que possui tarefas.");
+            throw new IllegalArgumentException("Remova ou reassocie as tarefas vinculadas antes de excluir o projeto.");
         }
-
-        if (projeto.getComponente() != null) {
-            projeto.getComponente().removerAtividade(projeto);
-        }
-
+        Componente componente = projeto.getComponente();
+        if (componente != null) componente.removerAtividade(projeto);
         projetos.remove(projeto);
     }
 
-    public List<Projeto> listarProjetos() {
-        return List.copyOf(projetos);
+    public List<Projeto> listar() { return List.copyOf(projetos); }
+
+    private void verificarTitulo(Projeto projeto, String titulo) {
+        for (Projeto atual : projetos) {
+            if (atual != projeto && atual.getTitulo().equalsIgnoreCase(titulo)) {
+                throw new IllegalArgumentException("Já existe um projeto com esse título.");
+            }
+        }
     }
 
-    public void editarProjeto(String tituloAtual,
-                              String novoTitulo,
-                              String novaDescricao,
-                              LocalDate novoPrazoFinal)
-            throws ProjetoNaoEncontradoException,
-                   ProjetoDuplicadoException,
-                   PrazoTarefaInvalidoException,
-                   AtividadeDuplicadaException,
-                   AtividadeNaoEncontradaException {
+    private void validarTitulo(String titulo) {
+        if (titulo == null || titulo.isBlank()) throw new IllegalArgumentException("O título do projeto não pode ser vazio.");
+    }
 
-        Projeto projeto = buscarProjeto(tituloAtual);
-
-        if (novoTitulo == null || novoTitulo.isBlank()) {
-            throw new IllegalArgumentException(
-                "O título não pode ser vazio.");
+    private void validarPrazo(LocalDate prazo, LocalDate criacao) {
+        if (prazo == null || criacao == null || prazo.isBefore(criacao)) {
+            throw new IllegalArgumentException("O prazo final não pode ser anterior à data de criação.");
         }
-
-        if (novoPrazoFinal == null ||
-                novoPrazoFinal.isBefore(projeto.getDataCriacao())) {
-
-            throw new IllegalArgumentException(
-                "O prazo final não pode ser nulo ou anterior à data de criação.");
-        }
-
-        for (Projeto outro : projetos) {
-            if (outro != projeto &&
-                    outro.getTitulo().equalsIgnoreCase(novoTitulo)) {
-
-                throw new ProjetoDuplicadoException(
-                    "Já existe um projeto com esse título.");
-            }
-        }
-
-        for (Tarefa tarefa : projeto.listarTarefas()) {
-            if (tarefa.getPrazoEntrega().isAfter(novoPrazoFinal)) {
-                throw new PrazoTarefaInvalidoException(
-                    "O novo prazo final é anterior ao prazo de uma tarefa.");
-            }
-        }
-
-        Componente componente = projeto.getComponente();
-
-        if (componente != null) {
-            for (Atividade atividade : componente.getAtividades()) {
-                if (atividade != projeto &&
-                        atividade.getTitulo().equalsIgnoreCase(novoTitulo)) {
-
-                    throw new AtividadeDuplicadaException(
-                        "Já existe uma atividade com esse título neste componente.");
-                }
-            }
-
-            componente.alterarTituloAtividade(projeto, novoTitulo);
-
-        } else {
-            projeto.setTitulo(novoTitulo);
-        }
-
-        projeto.setDescricao(novaDescricao);
-        projeto.setPrazoFinal(novoPrazoFinal);
     }
 }
-

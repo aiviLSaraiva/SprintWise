@@ -1,7 +1,6 @@
 package modelo;
 
 public enum TipoEvento {
-
     PROVA("Prova"),
     SEMINARIO("Seminário"),
     APRESENTACAO("Apresentação"),
@@ -14,12 +13,8 @@ public enum TipoEvento {
         this.rotulo = rotulo;
     }
 
-    public String getRotulo() {
-        return rotulo;
-    }
+    public String getRotulo() { return rotulo; }
 
     @Override
-    public String toString() {
-        return rotulo;
-    }
+    public String toString() { return rotulo; }
 }
