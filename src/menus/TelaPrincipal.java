@@ -374,7 +374,6 @@ public class TelaPrincipal extends JFrame {
         JButton pesquisar = new JButton("Pesquisar");
         pesquisar.addActionListener(acao -> realizarConsulta());
         campoConsulta.addActionListener(acao -> realizarConsulta());
-        filtroComponenteConsulta.addActionListener(acao -> realizarConsulta());
         controles.add(filtroConsulta);
         controles.add(filtroComponenteConsulta);
         controles.add(campoConsulta);
