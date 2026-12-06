@@ -6,35 +6,55 @@ O SprintWise é um programa para ajudar a organizar as atividades da faculdade, 
 
 ## Tecnologias
 
-- Java
+- Java 17
 - Java Swing
 
-## O que o programa pretende fazer
+## Funcionalidades
 
-- Cadastrar disciplinas
-- Organizar projetos e tarefas
-- Registrar provas e outros eventos
-- Acompanhar prazos
-- Guardar os dados em arquivos
-
-O programa ainda está em desenvolvimento. Algumas partes já começaram e outras serão feitas aos poucos.
+- Cadastro, edição e exclusão de disciplinas.
+- Cadastro de projetos e tarefas, com prazos, prioridades e status.
+- Registro de provas e outros eventos acadêmicos.
+- Consultas de disciplinas, projetos e tarefas.
+- Painel com tarefas pendentes, atrasadas, próximos prazos, eventos e andamento dos projetos.
+- Análise do progresso e do risco dos projetos.
+- Salvamento e carregamento dos dados em arquivo local.
 
 ## Pastas
 
 - `src/modelo`: classes principais do trabalho.
 - `src/menus`: telas do programa.
-- `src/servicos`: operações usadas pelas telas.
-- `src/persistencia`: arquivos e código para salvar os dados.
-- `data`: local dos dados salvos.
-- `testes`: testes do programa.
+- `src/servicos/analise`: cálculos de progresso e risco.
+- `src/servicos/gerenciamento`: operações de cadastro, edição e exclusão.
+- `src/persistencia`: código para salvar e carregar os dados.
+- `src/testes`: testes automatizados.
+- `data`: local do arquivo de dados salvo no computador.
 
 ## Como executar
 
-É necessário ter o Java (JDK) instalado. Na pasta principal, abra o terminal e execute:
+É necessário ter o Java 17 (JDK) instalado. Na pasta principal, abra o terminal e execute:
 
 ```bash
-javac -d out src/modelo/*.java src/persistencia/*.java src/menus/*.java
+javac -d out $(find src -name "*.java")
 java -cp out menus.TelaPrincipal
 ```
 
-A pasta `out` será criada para guardar os arquivos compilados.
+No Windows, se o comando `find` não estiver disponível no terminal, compile informando as pastas:
+
+```powershell
+javac -d out src/modelo/*.java src/persistencia/*.java src/menus/*.java src/servicos/analise/*.java src/servicos/gerenciamento/*.java
+java -cp out menus.TelaPrincipal
+```
+
+A pasta `out` guarda os arquivos compilados. Os dados cadastrados são salvos localmente em `data/sprintwise.dat` e não são enviados ao GitHub.
+
+## Executar os testes
+
+Depois de compilar, execute:
+
+```bash
+java -cp out testes.TestePersistencia
+java -cp out testes.TesteAnalise
+java -cp out testes.TesteGerenciadores
+```
+
+Os mesmos testes também são executados automaticamente pelo GitHub Actions quando há alterações na branch `livia`.
