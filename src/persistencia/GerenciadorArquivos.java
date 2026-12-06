@@ -12,19 +12,26 @@ public class GerenciadorArquivos {
     private static final String ARQUIVO_DADOS = "data/sprintwise.dat";
 
     public static void salvar(DadosProjeto dados) throws IOException {
-        File pasta = new File(PASTA_DADOS);
-        if (!pasta.exists() && !pasta.mkdirs()) {
+        salvar(dados, new File(ARQUIVO_DADOS));
+    }
+
+    public static void salvar(DadosProjeto dados, File arquivoDados) throws IOException {
+        File pasta = arquivoDados.getParentFile();
+        if (pasta != null && !pasta.exists() && !pasta.mkdirs()) {
             throw new IOException("Não foi possível criar a pasta de dados.");
         }
 
         try (ObjectOutputStream arquivo = new ObjectOutputStream(
-                new FileOutputStream(ARQUIVO_DADOS))) {
+                new FileOutputStream(arquivoDados))) {
             arquivo.writeObject(dados);
         }
     }
 
     public static DadosProjeto carregar() throws IOException, ClassNotFoundException {
-        File arquivoDados = new File(ARQUIVO_DADOS);
+        return carregar(new File(ARQUIVO_DADOS));
+    }
+
+    public static DadosProjeto carregar(File arquivoDados) throws IOException, ClassNotFoundException {
         if (!arquivoDados.exists()) {
             return null;
         }
