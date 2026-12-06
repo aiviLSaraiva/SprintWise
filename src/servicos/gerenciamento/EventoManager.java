@@ -12,17 +12,22 @@ import modelo.TipoEvento;
 
 public class EventoManager {
     private final List<Evento> eventos;
+    private final List<Componente> componentes;
 
-    public EventoManager(List<Evento> eventos) {
-        if (eventos == null) throw new IllegalArgumentException("A lista de eventos não pode ser nula.");
+    public EventoManager(List<Evento> eventos, List<Componente> componentes) {
+        if (eventos == null || componentes == null) throw new IllegalArgumentException("As listas não podem ser nulas.");
         this.eventos = eventos;
+        this.componentes = componentes;
     }
 
     public void cadastrar(Evento evento) {
         if (evento == null) throw new IllegalArgumentException("O evento não pode ser nulo.");
         validar(evento.getTitulo(), evento.getData(), evento.getHora());
+        if (evento.getComponente() == null || !componentes.contains(evento.getComponente())) {
+            throw new IllegalArgumentException("Selecione uma disciplina ou atividade cadastrada para o evento.");
+        }
         verificarTitulo(evento, evento.getTitulo(), evento.getComponente());
-        if (evento.getComponente() != null) evento.getComponente().adicionarAtividade(evento);
+        evento.getComponente().adicionarAtividade(evento);
         eventos.add(evento);
     }
 
@@ -30,8 +35,7 @@ public class EventoManager {
         if (!eventos.contains(evento)) throw new IllegalArgumentException("Evento não encontrado.");
         validar(titulo, data, hora);
         verificarTitulo(evento, titulo, evento.getComponente());
-        if (evento.getComponente() != null) evento.getComponente().alterarTituloAtividade(evento, titulo);
-        else evento.setTitulo(titulo);
+        evento.getComponente().alterarTituloAtividade(evento, titulo);
         evento.setDescricao(descricao);
         evento.setData(data);
         evento.setHora(hora);
@@ -40,7 +44,7 @@ public class EventoManager {
     public void remover(Evento evento) {
         if (!eventos.remove(evento)) throw new IllegalArgumentException("Evento não encontrado.");
         Componente componente = evento.getComponente();
-        if (componente != null) componente.removerAtividade(evento);
+        componente.removerAtividade(evento);
     }
 
     public List<Evento> listar() {
