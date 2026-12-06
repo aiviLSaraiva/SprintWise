@@ -1,6 +1,7 @@
 package modelo;
 
 import excecoes.*;
+
 import java.time.LocalDate;
 import java.util.List;
 import java.util.ArrayList;
@@ -44,7 +45,7 @@ public class Projeto extends Atividade {
             throws PrazoTarefaInvalidoException {
 
         if (prazoFinal == null ||
-            prazoFinal.isBefore(this.dataCriacao)) {
+                prazoFinal.isBefore(this.dataCriacao)) {
 
             throw new IllegalArgumentException(
                 "O prazo final não pode ser nulo ou anterior à data de criação.");
@@ -61,7 +62,8 @@ public class Projeto extends Atividade {
     }
 
     public void adicionarTarefa(Tarefa tarefa)
-            throws TarefaDuplicadaException, PrazoTarefaInvalidoException {
+            throws TarefaDuplicadaException,
+                   PrazoTarefaInvalidoException {
 
         if (tarefa == null) {
             throw new IllegalArgumentException(
@@ -69,12 +71,16 @@ public class Projeto extends Atividade {
         }
 
         if (tarefa.getProjeto() != this) {
-            throw new IllegalArgumentException("A tarefa não pertence a este projeto.");
+            throw new IllegalArgumentException(
+                "A tarefa não pertence a este projeto.");
         }
 
         for (Tarefa existente : tarefas) {
-            if (existente.getTitulo().equalsIgnoreCase(tarefa.getTitulo())) {
-                throw new TarefaDuplicadaException("Já existe uma tarefa com esse título no projeto.");
+            if (existente.getTitulo().equalsIgnoreCase(
+                    tarefa.getTitulo())) {
+
+                throw new TarefaDuplicadaException(
+                    "Já existe uma tarefa com esse título no projeto.");
             }
         }
 
