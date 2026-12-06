@@ -550,9 +550,9 @@ public class TelaPrincipal extends JFrame {
             String professor = campoProfessor.getText().trim();
             String codigo = campoCodigo.getText().trim();
 
-            if (nome.isEmpty() || professor.isEmpty() || codigo.isEmpty()) {
+            if (nome.isEmpty() || codigo.isEmpty()) {
                 JOptionPane.showMessageDialog(this,
-                        "Preencha o nome, o professor e o código da disciplina.",
+                        "Preencha o nome e o código da disciplina.",
                         "Campos obrigatórios", JOptionPane.WARNING_MESSAGE);
                 return;
             }
