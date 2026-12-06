@@ -302,7 +302,8 @@ public class TelaPrincipal extends JFrame {
         }
 
         for (Evento evento : eventos) {
-            if (!evento.getData().isBefore(hoje) && !evento.getData().isAfter(limite)) {
+            if (evento.getData() != null && !evento.getData().isBefore(hoje)
+                    && !evento.getData().isAfter(limite)) {
                 eventosProximos++;
             }
         }
@@ -1002,7 +1003,8 @@ public class TelaPrincipal extends JFrame {
     private void abrirFormularioEvento(Evento evento) {
         JTextField campoTitulo = new JTextField(evento == null ? "" : evento.getTitulo(), 20);
         JTextField campoDescricao = new JTextField(evento == null ? "" : evento.getDescricao(), 20);
-        JTextField campoData = new JTextField(evento == null ? "" : evento.getData().toString(), 20);
+        JTextField campoData = new JTextField(
+                evento == null || evento.getData() == null ? "" : evento.getData().toString(), 20);
         JTextField campoHora = new JTextField(
                 evento == null || evento.getHora() == null ? "" : evento.getHora().toString(), 20);
         JComboBox<Disciplina> campoDisciplina = new JComboBox<Disciplina>(
@@ -1032,14 +1034,14 @@ public class TelaPrincipal extends JFrame {
             String descricao = campoDescricao.getText().trim();
             String data = campoData.getText().trim();
             String hora = campoHora.getText().trim();
-            if (titulo.isEmpty() || descricao.isEmpty() || data.isEmpty()) {
+            if (titulo.isEmpty() || descricao.isEmpty()) {
                 JOptionPane.showMessageDialog(this,
-                        "Preencha o título, a descrição e a data do evento.",
+                        "Preencha o título e a descrição do evento.",
                         "Campos obrigatórios", JOptionPane.WARNING_MESSAGE);
                 return;
             }
             try {
-                LocalDate dataEvento = LocalDate.parse(data);
+                LocalDate dataEvento = data.isEmpty() ? null : LocalDate.parse(data);
                 LocalTime horaEvento = hora.isEmpty() ? null : LocalTime.parse(hora);
                 if (evento == null) {
                     Disciplina disciplina = (Disciplina) campoDisciplina.getSelectedItem();
