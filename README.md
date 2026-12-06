@@ -32,16 +32,22 @@ O usuário pode cadastrar e consultar atividades, acompanhar o andamento dos pro
 
 ### Executar o programa
 
-Na pasta principal do projeto, compile os arquivos:
+Os comandos devem ser executados na pasta principal do projeto.
+
+**Windows (PowerShell)**
+
+```powershell
+New-Item -ItemType Directory -Force out
+$arquivos = Get-ChildItem -Path src -Recurse -Filter *.java | ForEach-Object { $_.FullName }
+javac -encoding UTF-8 -d out $arquivos
+java -cp out menus.TelaPrincipal
+```
+
+**Linux e macOS (Terminal)**
 
 ```bash
 mkdir -p out
 javac -encoding UTF-8 -d out $(find src -name "*.java")
-```
-
-Depois, inicie a interface:
-
-```bash
 java -cp out menus.TelaPrincipal
 ```
 
@@ -125,7 +131,7 @@ A implementação foi dividida entre os integrantes da equipe, com participaçã
 
 ## 6. Entregáveis
 
-- [ ] Código-fonte
+- [x] Código-fonte
 - [ ] Apresentação
 - [ ] Relatório
 
