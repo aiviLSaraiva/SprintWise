@@ -1026,9 +1026,14 @@ public class TelaPrincipal extends JFrame {
                 "Excluir o projeto e as tarefas vinculadas a ele?",
                 "Confirmar exclusão", JOptionPane.YES_NO_OPTION);
         if (resposta == JOptionPane.YES_OPTION) {
-            gerenciadorProjetos.remover(selecionado);
-            atualizarListaProjetos();
-            salvarDados();
+            try {
+                gerenciadorProjetos.remover(selecionado);
+                atualizarListaProjetos();
+                salvarDados();
+            } catch (IllegalArgumentException erro) {
+                JOptionPane.showMessageDialog(this, erro.getMessage(),
+                        "Não foi possível excluir", JOptionPane.WARNING_MESSAGE);
+            }
         }
     }
 
