@@ -68,6 +68,10 @@ public class Projeto extends Atividade {
                 "A tarefa não pode ser nula.");
         }
 
+        if (tarefa.getProjeto() != this) {
+            throw new IllegalArgumentException("A tarefa não pertence a este projeto.");
+        }
+
         for (Tarefa existente : tarefas) {
             if (existente.getTitulo().equalsIgnoreCase(tarefa.getTitulo())) {
                 throw new TarefaDuplicadaException("Já existe uma tarefa com esse título no projeto.");
