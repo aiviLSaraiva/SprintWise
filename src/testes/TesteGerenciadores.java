@@ -110,15 +110,15 @@ public class TesteGerenciadores {
             throw new AssertionError("Não deveria aceitar título duplicado no mesmo componente.");
         }
 
-        boolean bloqueouHoraSemData = false;
+        boolean bloqueouEventoSemData = false;
         try {
             eventosManager.cadastrar(new Evento("Evento inválido", "",
-                    null, LocalTime.of(9, 0), poo));
+                    null, null, poo));
         } catch (IllegalArgumentException esperado) {
-            bloqueouHoraSemData = true;
+            bloqueouEventoSemData = true;
         }
-        if (!bloqueouHoraSemData) {
-            throw new AssertionError("Não deveria aceitar horário sem data.");
+        if (!bloqueouEventoSemData) {
+            throw new AssertionError("Não deveria aceitar evento sem data.");
         }
 
         boolean bloqueouProvaSemConteudo = false;
@@ -130,14 +130,6 @@ public class TesteGerenciadores {
         if (!bloqueouProvaSemConteudo) {
             throw new AssertionError("Não deveria aceitar prova sem conteúdo.");
         }
-
-        Evento semData = new Evento("Evento sem data", "", null, null, poo);
-        eventosManager.cadastrar(semData);
-        if (eventosManager.listarProximos(hoje, 5).size() != 2
-                || eventosManager.listar().get(2) != semData) {
-            throw new AssertionError("Evento sem data não deve aparecer entre os próximos e fica no fim da lista.");
-        }
-        eventosManager.remover(semData);
 
         eventosManager.editar(evento, "Apresentação final", "Entrega final",
                 hoje.plusDays(4), LocalTime.of(11, 0));
