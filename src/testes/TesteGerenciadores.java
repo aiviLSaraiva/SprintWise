@@ -32,6 +32,11 @@ public class TesteGerenciadores {
         TarefaManager tarefasManager = new TarefaManager(projetos, componentes);
         EventoManager eventosManager = new EventoManager(eventos);
 
+        Disciplina semProfessor = new Disciplina("Cálculo", "", "CALC1");
+        disciplinasManager.cadastrar(semProfessor);
+        if (!semProfessor.getProfessor().isEmpty()) throw new AssertionError("Professor opcional deveria ser aceito.");
+        disciplinasManager.remover(semProfessor);
+
         Disciplina poo = new Disciplina("POO", "Professor A", "POO1");
         disciplinasManager.cadastrar(poo);
         componentes.add(poo);
