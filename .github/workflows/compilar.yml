@@ -7,7 +7,6 @@ on:
       - marilia
       - amanda
       - livia
-      - integracao-final
   pull_request:
     branches:
       - main
