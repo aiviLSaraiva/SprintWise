@@ -72,6 +72,54 @@ public class TarefaManager {
     }
 
     tarefas.remove(tarefa);
-}
+    }
+
+    public void editarTarefa(String tituloAtual, Projeto projeto,
+                         Componente componente, String novoTitulo,
+                         String novaDescricao, LocalDate novoPrazo,
+                         String novaPrioridade, String novoStatus)
+        throws TarefaNaoEncontradaException,
+               TarefaDuplicadaException,
+               PrazoInvalidoException {
+
+    Tarefa tarefa = buscarTarefa(tituloAtual, projeto, componente);
+
+    if (novoTitulo == null || novoTitulo.isBlank()) {
+        throw new IllegalArgumentException(
+                "O título não pode ser vazio.");
+    }
+
+    for (Tarefa outra : tarefas) {
+        if (outra != tarefa
+                && outra.getTitulo().equalsIgnoreCase(novoTitulo)
+                && outra.getProjeto() == projeto
+                && outra.getComponente() == componente) {
+
+            throw new TarefaDuplicadaException(
+                    "Já existe uma tarefa com esse título neste contexto.");
+        }
+    }
+
+    if (novoPrazo == null) {
+        throw new IllegalArgumentException(
+                "O prazo não pode ser nulo.");
+    }
+
+    if (projeto != null
+            && novoPrazo.isAfter(projeto.getPrazoFinal())) {
+        throw new PrazoInvalidoException(
+                "O prazo da tarefa ultrapassa o prazo final do projeto.");
+    }
+
+    tarefa.setTitulo(novoTitulo);
+    tarefa.setDescricao(novaDescricao);
+    tarefa.setPrazoEntrega(novoPrazo);
+    tarefa.setPrioridade(novaPrioridade);
+    tarefa.setStatus(novoStatus);
+    }
+
+    public List<Tarefa> listarTarefas() {
+    return List.copyOf(this.tarefas);
+    }
 }
 
