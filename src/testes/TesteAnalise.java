@@ -119,8 +119,12 @@ public class TesteAnalise {
             throw new AssertionError("Classificação ou justificativa de projeto sem tarefas incorreta.");
         }
 
-        Projeto projetoDinamico = criarProjeto(disciplina, hoje, "Dinâmico", 20,
-                "Pendente", "Pendente");
+        Projeto projetoDinamico = new Projeto("Dinâmico", "",
+                hoje.plusDays(20), hoje.minusDays(10), disciplina);
+        projetoDinamico.adicionarTarefa(new Tarefa("Dinâmica 1", "", hoje.plusDays(2),
+                "Média", "Pendente", disciplina, projetoDinamico));
+        projetoDinamico.adicionarTarefa(new Tarefa("Dinâmica 2", "", hoje.plusDays(2),
+                "Média", "Pendente", disciplina, projetoDinamico));
         if (risco.classificar(projetoDinamico, hoje).getNivel() != NivelRisco.BAIXO) {
             throw new AssertionError("Classificação inicial do projeto deveria ser baixa.");
         }
