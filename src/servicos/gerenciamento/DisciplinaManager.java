@@ -56,9 +56,8 @@ public class DisciplinaManager {
     }
 
     private void validar(String nome, String professor, String codigo) {
-        if (nome == null || nome.isBlank() || professor == null || professor.isBlank()
-                || codigo == null || codigo.isBlank()) {
-            throw new IllegalArgumentException("Preencha nome, professor e código da disciplina.");
+        if (nome == null || nome.isBlank() || codigo == null || codigo.isBlank()) {
+            throw new IllegalArgumentException("Preencha o nome e o código da disciplina.");
         }
     }
 }
