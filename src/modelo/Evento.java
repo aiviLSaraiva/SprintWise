@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 public class Evento extends Atividade {
+    private static final long serialVersionUID = 1L;
     private LocalDate data;
     private LocalTime hora;
     private Disciplina disciplina;
