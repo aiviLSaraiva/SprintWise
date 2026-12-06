@@ -597,6 +597,13 @@ public class TelaPrincipal extends JFrame {
     }
 
 
+    private List<Componente> componentesDisponiveis() {
+        List<Componente> resultado = new ArrayList<Componente>();
+        resultado.addAll(disciplinas);
+        resultado.addAll(extracurriculares);
+        return resultado;
+    }
+
     private JPanel criarTelaExtracurriculares() {
         JPanel painel = new JPanel(new BorderLayout(0, 18));
         painel.setOpaque(false);
@@ -807,22 +814,15 @@ public class TelaPrincipal extends JFrame {
     }
 
     private void abrirFormularioProjeto(Projeto projeto) {
-        if (disciplinas.isEmpty()) {
-            JOptionPane.showMessageDialog(this,
-                    "Cadastre uma disciplina antes de criar um projeto.",
-                    "Nenhuma disciplina cadastrada", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
         JTextField campoTitulo = new JTextField(projeto == null ? "" : projeto.getTitulo(), 20);
         JTextField campoDescricao = new JTextField(projeto == null ? "" : projeto.getDescricao(), 20);
         JTextField campoPrazo = new JTextField(
                 projeto == null ? "" : projeto.getPrazoFinal().toString(), 20);
-        JComboBox<Disciplina> campoDisciplina = new JComboBox<Disciplina>(
-                disciplinas.toArray(new Disciplina[disciplinas.size()]));
+        JComboBox<Componente> campoComponente = new JComboBox<Componente>(
+                componentesDisponiveis().toArray(new Componente[componentesDisponiveis().size()]));
         if (projeto != null) {
-            campoDisciplina.setSelectedItem(projeto.getDisciplina());
-            campoDisciplina.setEnabled(false);
+            campoComponente.setSelectedItem(projeto.getComponente());
+            campoComponente.setEnabled(false);
         }
 
         JPanel formulario = new JPanel(new GridLayout(0, 2, 8, 10));
@@ -832,8 +832,8 @@ public class TelaPrincipal extends JFrame {
         formulario.add(campoDescricao);
         formulario.add(new JLabel("Prazo final (AAAA-MM-DD):"));
         formulario.add(campoPrazo);
-        formulario.add(new JLabel("Disciplina:"));
-        formulario.add(campoDisciplina);
+        formulario.add(new JLabel("Componente (opcional):"));
+        formulario.add(campoComponente);
 
         int resposta = JOptionPane.showConfirmDialog(this, formulario,
                 projeto == null ? "Novo projeto" : "Editar projeto",
@@ -843,10 +843,10 @@ public class TelaPrincipal extends JFrame {
             String titulo = campoTitulo.getText().trim();
             String descricao = campoDescricao.getText().trim();
             String prazo = campoPrazo.getText().trim();
-            Disciplina disciplina = (Disciplina) campoDisciplina.getSelectedItem();
+            Componente componente = (Componente) campoComponente.getSelectedItem();
 
-            if (titulo.isEmpty() || descricao.isEmpty() || prazo.isEmpty() || disciplina == null) {
-                JOptionPane.showMessageDialog(this, "Preencha todos os campos do projeto.",
+            if (titulo.isEmpty() || descricao.isEmpty() || prazo.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Preencha o título, a descrição e o prazo do projeto.",
                         "Campos obrigatórios", JOptionPane.WARNING_MESSAGE);
                 return;
             }
@@ -855,7 +855,7 @@ public class TelaPrincipal extends JFrame {
                 LocalDate dataFinal = LocalDate.parse(prazo);
                 if (projeto == null) {
                     Projeto novoProjeto = new Projeto(titulo, descricao, dataFinal,
-                            LocalDate.now(), disciplina);
+                            LocalDate.now(), componente);
                     gerenciadorProjetos.cadastrar(novoProjeto);
                 } else {
                     gerenciadorProjetos.editar(projeto, titulo, descricao, dataFinal);
@@ -1103,11 +1103,11 @@ public class TelaPrincipal extends JFrame {
         JComboBox<TipoEvento> campoTipo = new JComboBox<TipoEvento>(TipoEvento.values());
         JTextField campoConteudo = new JTextField(
                 evento instanceof Prova ? ((Prova) evento).getConteudo() : "", 20);
-        JComboBox<Disciplina> campoDisciplina = new JComboBox<Disciplina>(
-                disciplinas.toArray(new Disciplina[disciplinas.size()]));
+        JComboBox<Componente> campoComponente = new JComboBox<Componente>(
+                componentesDisponiveis().toArray(new Componente[componentesDisponiveis().size()]));
         if (evento != null) {
-            campoDisciplina.setSelectedItem(evento.getDisciplina());
-            campoDisciplina.setEnabled(false);
+            campoComponente.setSelectedItem(evento.getComponente());
+            campoComponente.setEnabled(false);
             campoTipo.setSelectedItem(evento.getTipo());
             campoTipo.setEnabled(false);
             campoConteudo.setEnabled(evento instanceof Prova);
@@ -1131,8 +1131,8 @@ public class TelaPrincipal extends JFrame {
         formulario.add(campoData);
         formulario.add(new JLabel("Horário (HH:MM, opcional):"));
         formulario.add(campoHora);
-        formulario.add(new JLabel("Disciplina (opcional):"));
-        formulario.add(campoDisciplina);
+        formulario.add(new JLabel("Componente (opcional):"));
+        formulario.add(campoComponente);
 
         int resposta = JOptionPane.showConfirmDialog(this, formulario,
                 evento == null ? "Novo evento" : "Editar evento",
@@ -1157,14 +1157,14 @@ public class TelaPrincipal extends JFrame {
                     throw new IllegalArgumentException("Informe o conteúdo da prova.");
                 }
                 if (evento == null) {
-                    Disciplina disciplina = (Disciplina) campoDisciplina.getSelectedItem();
+                    Componente componente = (Componente) campoComponente.getSelectedItem();
                     Evento novoEvento;
                     if (tipo == TipoEvento.PROVA) {
                         novoEvento = new Prova(titulo, descricao, dataEvento, horaEvento,
-                                disciplina, conteudo);
+                                componente, conteudo);
                     } else {
                         novoEvento = new Evento(titulo, descricao, dataEvento, horaEvento,
-                                disciplina, tipo);
+                                componente, tipo);
                     }
                     gerenciadorEventos.cadastrar(novoEvento);
                 } else {
