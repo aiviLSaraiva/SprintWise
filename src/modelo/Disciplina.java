@@ -1,44 +1,25 @@
 package modelo;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-
-public class Disciplina implements java.io.Serializable {
+public class Disciplina extends Componente {
     private static final long serialVersionUID = 1L;
-    private String nome;
     private String professor;
     private String codigo;
-    private List<Atividade> atividades;
 
     public Disciplina(String nome, String professor, String codigo) {
-        this.nome = nome;
+        super(nome);
         this.professor = professor;
         this.codigo = codigo;
-        this.atividades = new ArrayList<>();
     }
 
-    public String getNome() { return nome; }
     public String getProfessor() { return professor; }
     public String getCodigo() { return codigo; }
-    public List<Atividade> getAtividades() { return Collections.unmodifiableList(atividades); }
-    public void setNome(String nome) { this.nome = nome; }
     public void setProfessor(String professor) { this.professor = professor; }
-    public void setCodigo(String codigo) { this.codigo = codigo; }
 
-    public void adicionarAtividade(Atividade atividade) {
-        if (atividade != null && !atividades.contains(atividade)) atividades.add(atividade);
-    }
-
-    public void removerAtividade(Atividade atividade) { atividades.remove(atividade); }
-
-    public Atividade buscarAtividade(String titulo) {
-        for (Atividade atividade : atividades) {
-            if (atividade.getTitulo().equalsIgnoreCase(titulo)) return atividade;
-        }
-        return null;
+    public void setCodigo(String codigo) {
+        if (codigo == null || codigo.isBlank()) throw new IllegalArgumentException("O código não pode ser vazio.");
+        this.codigo = codigo;
     }
 
     @Override
-    public String toString() { return nome + " (" + codigo + ")"; }
+    public String toString() { return getNome() + " (" + codigo + ")"; }
 }
