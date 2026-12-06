@@ -22,8 +22,8 @@ public class EventoManager {
         if (evento == null) throw new IllegalArgumentException("O evento não pode ser nulo.");
         validar(evento.getTitulo(), evento.getData(), evento.getHora());
         verificarTitulo(evento, evento.getTitulo(), evento.getComponente());
-        eventos.add(evento);
         if (evento.getComponente() != null) evento.getComponente().adicionarAtividade(evento);
+        eventos.add(evento);
     }
 
     public void editar(Evento evento, String titulo, String descricao, LocalDate data, LocalTime hora) {
