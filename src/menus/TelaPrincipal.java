@@ -315,6 +315,19 @@ public class TelaPrincipal extends JFrame {
             }
         }
 
+        for (Tarefa tarefa : gerenciadorTarefas.listarTodas()) {
+            if (tarefa.getProjeto() == null) {
+                totalTarefas++;
+                if (AnalisadorProgresso.tarefaConcluida(tarefa)) {
+                    concluidas++;
+                } else {
+                    pendentes++;
+                    if (analisadorRisco.tarefaAtrasada(tarefa, hoje)) atrasadas++;
+                    else if (!tarefa.getPrazoEntrega().isAfter(limite)) proximas++;
+                }
+            }
+        }
+
         for (Evento evento : eventos) {
             if (evento.getData() != null && !evento.getData().isBefore(hoje)
                     && !evento.getData().isAfter(limite)) {
@@ -395,13 +408,13 @@ public class TelaPrincipal extends JFrame {
             }
         }
         if ("Tudo".equals(tipo) || "Tarefas".equals(tipo)) {
-            for (Projeto projeto : projetos) {
-                for (Tarefa tarefa : projeto.listarTarefas()) {
-                    if (termo.isEmpty() || tarefa.getTitulo().toLowerCase().contains(termo)) {
-                        modeloResultadosConsulta.addElement("Tarefa: " + tarefa.getTitulo()
-                                + " | Projeto: " + projeto.getTitulo()
-                                + " | Status: " + tarefa.getStatus());
-                    }
+            for (Tarefa tarefa : gerenciadorTarefas.listarTodas()) {
+                if (termo.isEmpty() || tarefa.getTitulo().toLowerCase().contains(termo)) {
+                    String projeto = tarefa.getProjeto() == null
+                            ? "Sem projeto" : tarefa.getProjeto().getTitulo();
+                    modeloResultadosConsulta.addElement("Tarefa: " + tarefa.getTitulo()
+                            + " | Projeto: " + projeto
+                            + " | Status: " + tarefa.getStatus());
                 }
             }
         }
@@ -1174,8 +1187,7 @@ public class TelaPrincipal extends JFrame {
             nome.setFont(new Font("SansSerif", Font.BOLD, 14));
             nome.setForeground(TEXTO);
             String horario = evento.getHora() == null ? "Sem horário" : evento.getHora().toString();
-            String disciplina = evento.getDisciplina() == null
-                    ? "Sem disciplina" : evento.getDisciplina().getNome();
+            String disciplina = nomeComponente(evento.getComponente());
             String data = evento.getData() == null ? "Sem data" : evento.getData().toString();
             JLabel detalhes = new JLabel(evento.getTipo() + " | Data: " + data
                     + " | Horário: " + horario + " | " + disciplina);
