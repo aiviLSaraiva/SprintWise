@@ -356,7 +356,7 @@ public class TelaPrincipal extends JFrame {
         JLabel titulo = new JLabel("Consultar informações");
         titulo.setFont(new Font("SansSerif", Font.BOLD, 22));
         titulo.setForeground(TEXTO);
-        JLabel descricao = new JLabel("Pesquise disciplinas, projetos e tarefas pelo nome.");
+        JLabel descricao = new JLabel("Pesquise disciplinas, projetos, tarefas e eventos por nome ou filtro.");
         descricao.setFont(new Font("SansSerif", Font.PLAIN, 13));
         descricao.setForeground(TEXTO_SECUNDARIO);
         descricao.setBorder(new EmptyBorder(6, 0, 12, 0));
