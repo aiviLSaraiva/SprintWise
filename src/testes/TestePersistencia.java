@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import modelo.Disciplina;
+import modelo.Componente;
 import modelo.Evento;
 import modelo.Extracurricular;
 import modelo.Projeto;
@@ -13,6 +14,7 @@ import modelo.Prova;
 import modelo.Tarefa;
 import persistencia.DadosProjeto;
 import persistencia.GerenciadorArquivos;
+import gerenciamento.TarefaManager;
 
 public class TestePersistencia {
 
@@ -81,6 +83,15 @@ public class TestePersistencia {
                 || !(extraCarregado.getAtividades().get(0) instanceof Tarefa)
                 || ((Tarefa) extraCarregado.getAtividades().get(0)).getComponente() != extraCarregado) {
             throw new AssertionError("A associação extracurricular não foi preservada.");
+        }
+
+        List<Componente> componentesCarregados = new ArrayList<Componente>();
+        componentesCarregados.addAll(dadosCarregados.getDisciplinas());
+        componentesCarregados.addAll(dadosCarregados.getExtracurriculares());
+        TarefaManager tarefasCarregadas = new TarefaManager(
+                dadosCarregados.getProjetos(), componentesCarregados);
+        if (tarefasCarregadas.listarTodas().size() != 2) {
+            throw new AssertionError("As tarefas independentes não foram recuperadas.");
         }
 
         if (projetoCarregado.getDisciplina() != disciplinaCarregada
