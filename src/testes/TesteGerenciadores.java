@@ -131,6 +131,32 @@ public class TesteGerenciadores {
             throw new AssertionError("Edição inválida alterou o evento.");
         }
 
+        int totalEventosAntes = eventos.size();
+        boolean bloqueouEventoComTituloDeAtividade = false;
+        try {
+            eventosManager.cadastrar(new Evento("Interface Swing", "",
+                    hoje.plusDays(7), null, poo));
+        } catch (IllegalArgumentException esperado) {
+            bloqueouEventoComTituloDeAtividade = true;
+        }
+        if (!bloqueouEventoComTituloDeAtividade || eventos.size() != totalEventosAntes) {
+            throw new AssertionError("Cadastro inválido de evento deixou alteração parcial.");
+        }
+
+        int totalTarefasAntes = projeto.listarTarefas().size();
+        boolean bloqueouTarefaComTituloDeEvento = false;
+        try {
+            Tarefa tarefaDuplicada = new Tarefa("Apresentação final", "",
+                    hoje.plusDays(7), "Baixa", "Pendente", poo, projeto);
+            tarefasManager.cadastrar(projeto, tarefaDuplicada);
+        } catch (IllegalArgumentException esperado) {
+            bloqueouTarefaComTituloDeEvento = true;
+        }
+        if (!bloqueouTarefaComTituloDeEvento
+                || projeto.listarTarefas().size() != totalTarefasAntes) {
+            throw new AssertionError("Cadastro inválido de tarefa deixou alteração parcial.");
+        }
+
         eventosManager.remover(evento);
         eventosManager.remover(prova);
         if (poo.getAtividades().contains(evento) || poo.getAtividades().contains(prova)) {
