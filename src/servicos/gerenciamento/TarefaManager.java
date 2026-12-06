@@ -34,8 +34,9 @@ public class TarefaManager {
     }
 
     public void cadastrar(Tarefa tarefa) {
-        if (tarefa == null || tarefa.getProjeto() != null || tarefa.getComponente() == null) {
-            throw new IllegalArgumentException("A tarefa independente deve estar vinculada a um componente.");
+        if (tarefa == null || tarefa.getProjeto() != null || tarefa.getComponente() == null
+                || !componentes.contains(tarefa.getComponente())) {
+            throw new IllegalArgumentException("A tarefa independente deve estar vinculada a um componente cadastrado.");
         }
         validarDados(tarefa.getTitulo(), tarefa.getPrioridade(), tarefa.getStatus(), tarefa.getPrazoEntrega(), null);
         verificarTituloIndependente(tarefa, tarefa.getTitulo());
@@ -63,7 +64,7 @@ public class TarefaManager {
 
     public void editar(Tarefa tarefa, String titulo, String descricao, LocalDate prazo,
                        String prioridade, String status) {
-        if (!tarefasIndependentes.contains(tarefa)) throw new IllegalArgumentException("Tarefa independente não encontrada.");
+        if (!tarefaIndependenteCadastrada(tarefa)) throw new IllegalArgumentException("Tarefa independente não encontrada.");
         validarDados(titulo, prioridade, status, prazo, null);
         verificarTituloIndependente(tarefa, titulo);
         tarefa.getComponente().alterarTituloAtividade(tarefa, titulo);
@@ -82,8 +83,9 @@ public class TarefaManager {
     }
 
     public void remover(Tarefa tarefa) {
-        if (!tarefasIndependentes.remove(tarefa)) throw new IllegalArgumentException("Tarefa independente não encontrada.");
+        if (!tarefaIndependenteCadastrada(tarefa)) throw new IllegalArgumentException("Tarefa independente não encontrada.");
         tarefa.getComponente().removerAtividade(tarefa);
+        tarefasIndependentes.remove(tarefa);
     }
 
     public List<Tarefa> listar(Projeto projeto) {
@@ -178,6 +180,13 @@ public class TarefaManager {
         for (Tarefa atual : projeto.listarTarefas()) {
             if (atual != tarefa && atual.getTitulo().equalsIgnoreCase(titulo)) throw new IllegalArgumentException("Já existe uma tarefa com esse título no projeto.");
         }
+    }
+
+    private boolean tarefaIndependenteCadastrada(Tarefa tarefa) {
+        return tarefa != null && tarefa.getProjeto() == null
+                && tarefa.getComponente() != null
+                && componentes.contains(tarefa.getComponente())
+                && tarefa.getComponente().getAtividades().contains(tarefa);
     }
 
     private void verificarTituloIndependente(Tarefa tarefa, String titulo) {
