@@ -109,4 +109,4 @@ java -cp out testes.TesteAnalise
 java -cp out testes.TesteGerenciadores
 ```
 
-O GitHub Actions também compila os arquivos Java e executa os testes de persistência, análise de progresso e risco e gerenciadores. O fluxo é executado em solicitações de integração direcionadas à branch `main`.
+O GitHub Actions também compila os arquivos Java e executa os testes de persistência, análise de progresso e risco e gerenciadores. O fluxo é executado quando há alterações nas branches `main`, `marilia`, `amanda` e `livia`, e em Pull Requests direcionados à `main`.
