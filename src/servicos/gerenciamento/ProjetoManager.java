@@ -51,12 +51,10 @@ public class ProjetoManager {
 
     public void remover(Projeto projeto) {
         if (!projetos.contains(projeto)) throw new IllegalArgumentException("Projeto não encontrado.");
-        Componente componente = projeto.getComponente();
-        List<Tarefa> tarefas = List.copyOf(projeto.listarTarefas());
-        for (Tarefa tarefa : tarefas) {
-            projeto.removerTarefa(tarefa);
-            if (componente != null) componente.removerAtividade(tarefa);
+        if (!projeto.listarTarefas().isEmpty()) {
+            throw new IllegalArgumentException("Remova ou reassocie as tarefas vinculadas antes de excluir o projeto.");
         }
+        Componente componente = projeto.getComponente();
         if (componente != null) componente.removerAtividade(projeto);
         projetos.remove(projeto);
     }
