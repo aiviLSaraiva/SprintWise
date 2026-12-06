@@ -37,6 +37,8 @@ import javax.swing.border.EmptyBorder;
 import modelo.Disciplina;
 import modelo.Evento;
 import modelo.Projeto;
+import modelo.Prova;
+import modelo.TipoEvento;
 import modelo.Tarefa;
 import gerenciamento.DisciplinaManager;
 import gerenciamento.ProjetoManager;
@@ -970,7 +972,8 @@ public class TelaPrincipal extends JFrame {
             String horario = evento.getHora() == null ? "Sem horário" : evento.getHora().toString();
             String disciplina = evento.getDisciplina() == null
                     ? "Sem disciplina" : evento.getDisciplina().getNome();
-            JLabel detalhes = new JLabel("Data: " + evento.getData()
+            String data = evento.getData() == null ? "Sem data" : evento.getData().toString();
+            JLabel detalhes = new JLabel(evento.getTipo() + " | Data: " + data
                     + " | Horário: " + horario + " | " + disciplina);
             detalhes.setFont(new Font("SansSerif", Font.PLAIN, 12));
             detalhes.setForeground(TEXTO_SECUNDARIO);
@@ -1007,11 +1010,21 @@ public class TelaPrincipal extends JFrame {
                 evento == null || evento.getData() == null ? "" : evento.getData().toString(), 20);
         JTextField campoHora = new JTextField(
                 evento == null || evento.getHora() == null ? "" : evento.getHora().toString(), 20);
+        JComboBox<TipoEvento> campoTipo = new JComboBox<TipoEvento>(TipoEvento.values());
+        JTextField campoConteudo = new JTextField(
+                evento instanceof Prova ? ((Prova) evento).getConteudo() : "", 20);
         JComboBox<Disciplina> campoDisciplina = new JComboBox<Disciplina>(
                 disciplinas.toArray(new Disciplina[disciplinas.size()]));
         if (evento != null) {
             campoDisciplina.setSelectedItem(evento.getDisciplina());
             campoDisciplina.setEnabled(false);
+            campoTipo.setSelectedItem(evento.getTipo());
+            campoTipo.setEnabled(false);
+            campoConteudo.setEnabled(evento instanceof Prova);
+        } else {
+            campoConteudo.setEnabled(false);
+            campoTipo.addActionListener(acao ->
+                    campoConteudo.setEnabled(campoTipo.getSelectedItem() == TipoEvento.PROVA));
         }
 
         JPanel formulario = new JPanel(new GridLayout(0, 2, 8, 10));
@@ -1019,7 +1032,11 @@ public class TelaPrincipal extends JFrame {
         formulario.add(campoTitulo);
         formulario.add(new JLabel("Descrição:"));
         formulario.add(campoDescricao);
-        formulario.add(new JLabel("Data (AAAA-MM-DD):"));
+        formulario.add(new JLabel("Tipo:"));
+        formulario.add(campoTipo);
+        formulario.add(new JLabel("Conteúdo da prova:"));
+        formulario.add(campoConteudo);
+        formulario.add(new JLabel("Data (AAAA-MM-DD, opcional):"));
         formulario.add(campoData);
         formulario.add(new JLabel("Horário (HH:MM, opcional):"));
         formulario.add(campoHora);
@@ -1043,12 +1060,27 @@ public class TelaPrincipal extends JFrame {
             try {
                 LocalDate dataEvento = data.isEmpty() ? null : LocalDate.parse(data);
                 LocalTime horaEvento = hora.isEmpty() ? null : LocalTime.parse(hora);
+                TipoEvento tipo = (TipoEvento) campoTipo.getSelectedItem();
+                String conteudo = campoConteudo.getText().trim();
+                if (tipo == TipoEvento.PROVA && conteudo.isEmpty()) {
+                    throw new IllegalArgumentException("Informe o conteúdo da prova.");
+                }
                 if (evento == null) {
                     Disciplina disciplina = (Disciplina) campoDisciplina.getSelectedItem();
-                    Evento novoEvento = new Evento(titulo, descricao, dataEvento, horaEvento, disciplina);
+                    Evento novoEvento;
+                    if (tipo == TipoEvento.PROVA) {
+                        novoEvento = new Prova(titulo, descricao, dataEvento, horaEvento,
+                                disciplina, conteudo);
+                    } else {
+                        novoEvento = new Evento(titulo, descricao, dataEvento, horaEvento,
+                                disciplina, tipo);
+                    }
                     gerenciadorEventos.cadastrar(novoEvento);
                 } else {
                     gerenciadorEventos.editar(evento, titulo, descricao, dataEvento, horaEvento);
+                    if (evento instanceof Prova) {
+                        ((Prova) evento).setConteudo(conteudo);
+                    }
                 }
                 atualizarListaEventos();
                 salvarDados();
