@@ -1022,6 +1022,7 @@ public class TelaPrincipal extends JFrame {
             campoTipo.setEnabled(false);
             campoConteudo.setEnabled(evento instanceof Prova);
         } else {
+            campoTipo.setSelectedItem(TipoEvento.OUTROS);
             campoConteudo.setEnabled(false);
             campoTipo.addActionListener(acao ->
                     campoConteudo.setEnabled(campoTipo.getSelectedItem() == TipoEvento.PROVA));
