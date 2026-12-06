@@ -338,6 +338,62 @@ public class TesteRF01RF02 {
                 extracurricularManager.listarExtracurriculares().isEmpty(),
                 "Remover extracurricular sem atividades");
 
+        
+        // =====================================
+        // PROJETO SEM COMPONENTE
+        // =====================================
+
+        System.out.println("\n--- TESTES DE PROJETO SEM COMPONENTE ---");
+
+        Projeto projetoIndependente = new Projeto(
+                "Projeto pessoal",
+                "Projeto sem disciplina ou extracurricular",
+                prazo,
+                hoje,
+                null);
+
+        projetoManager.cadastrarProjeto(projetoIndependente);
+
+        verificar(
+                projetoIndependente.getComponente() == null,
+                "Permitir projeto sem componente");
+
+        Tarefa tarefaProjetoIndependente = new Tarefa(
+                "Organizar pesquisa",
+                "Separar materiais",
+                hoje.plusDays(3),
+                "Média",
+                "Pendente",
+                projetoIndependente,
+                null);
+
+        tarefaManager.cadastrarTarefa(tarefaProjetoIndependente);
+
+        verificar(
+                tarefaProjetoIndependente.getComponente() == null,
+                "Permitir tarefa de projeto sem componente");
+
+        verificar(
+                projetoIndependente.listarTarefas().contains(
+                        tarefaProjetoIndependente),
+                "Associar tarefa ao projeto mesmo sem componente");
+
+        verificar(
+                tarefaManager.filtrarPorProjeto(
+                        projetoIndependente).size() == 1,
+                "Filtrar tarefa de projeto sem componente");
+
+        tarefaManager.removerTarefa(
+                "Organizar pesquisa",
+                projetoIndependente,
+                null);
+
+        projetoManager.removerProjeto(projetoIndependente);
+
+        verificar(
+                projetoManager.listarProjetos().isEmpty(),
+                "Remover projeto sem componente após remover suas tarefas");
+
         // =====================================
         // RESULTADO FINAL
         // =====================================
