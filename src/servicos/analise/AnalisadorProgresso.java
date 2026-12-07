@@ -2,22 +2,24 @@ package analise;
 
 import modelo.Projeto;
 import modelo.Tarefa;
-
 import java.util.List;
 
 // Sem estado: o resultado é calculado sempre que for pedido, então
-// acompanha automaticamente qualquer mudança de status das tarefas.
+// acompanha automaticamente qualquer mudança de status das tarefas
 public class AnalisadorProgresso {
 
+    // diz se a tarefa esta concluida, comparando o status com o texto concluido
     public static boolean tarefaConcluida(Tarefa tarefa) {
         return tarefa.getStatus().equalsIgnoreCase("Concluída");
     }
 
+    //valida o projeto e devolve o tamanho da lista de tarefas dele
     public int totalTarefas(Projeto projeto) {
         validar(projeto);
         return projeto.listarTarefas().size();
     }
 
+    //contador que retorna o numero de tarefas concluidas
     public int tarefasConcluidas(Projeto projeto) {
         validar(projeto);
 
@@ -58,7 +60,7 @@ public class AnalisadorProgresso {
             percentual, concluidas, total);
     }
 
-    // Projeto concluído: tem ao menos uma tarefa e todas estão concluídas.
+    // projeto concluido: tem ao menos uma tarefa e todas estao concluidas
     public boolean projetoConcluido(Projeto projeto) {
         int total = totalTarefas(projeto);
         return total > 0 && tarefasConcluidas(projeto) == total;
@@ -71,3 +73,4 @@ public class AnalisadorProgresso {
         }
     }
 }
+
