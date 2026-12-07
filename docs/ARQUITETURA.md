@@ -11,10 +11,9 @@ SprintWise/
 │   │   └── TelaPrincipal.java
 │   ├── modelo/
 │   ├── persistencia/
-│   ├── servicos/
-│   │   ├── analise/
-│   │   └── gerenciamento/
-│   └── testes/
+│   └── servicos/
+│       ├── analise/
+│       └── gerenciamento/
 ├── data/
 ├── docs/
 ├── .github/
@@ -31,10 +30,9 @@ SprintWise/
 - **src/persistencia:** contém as classes responsáveis por salvar e carregar os dados do projeto em arquivos locais.
 - **src/servicos/gerenciamento:** reúne as operações de cadastro, consulta, edição, remoção e filtragem.
 - **src/servicos/analise:** calcula o progresso dos projetos e identifica tarefas atrasadas e níveis de risco.
-- **src/testes:** contém testes automatizados dos gerenciadores, da análise e da persistência.
 - **data:** pasta destinada aos arquivos de dados gerados durante o uso do programa.
 - **docs:** reúne a documentação do projeto.
-- **.github/workflows:** contém a configuração de compilação e testes automáticos do GitHub Actions.
+- **.github/workflows:** contém a configuração de compilação do GitHub Actions.
 
 ## Organização dos pacotes Java
 
@@ -45,7 +43,6 @@ Os arquivos declaram os pacotes correspondentes à sua organização lógica:
 - Análise: `package analise;`
 - Persistência: `package persistencia;`
 - Interface: `package menus;`
-- Testes: `package testes;`
 
 Os pacotes `gerenciamento` e `analise` ficam dentro da pasta `src/servicos`, mas mantêm esses nomes nas declarações Java. A compilação reúne os arquivos Java de `src` em conjunto.
 
@@ -58,7 +55,7 @@ Os pacotes `gerenciamento` e `analise` ficam dentro da pasta `src/servicos`, mas
 - Controle de versão: Git e GitHub.
 - Integração contínua: GitHub Actions.
 
-## Compilação, execução e testes
+## Compilação e execução
 
 Os comandos abaixo devem ser executados na pasta principal do projeto.
 
@@ -78,14 +75,6 @@ Para iniciar a interface:
 java -cp out menus.TelaPrincipal
 ```
 
-Para executar os testes automatizados:
-
-```powershell
-java -cp out testes.TestePersistencia
-java -cp out testes.TesteAnalise
-java -cp out testes.TesteGerenciadores
-```
-
 ### Linux e macOS (Bash)
 
 Para compilar todos os arquivos Java:
@@ -101,12 +90,4 @@ Para iniciar a interface:
 java -cp out menus.TelaPrincipal
 ```
 
-Para executar os testes automatizados:
-
-```bash
-java -cp out testes.TestePersistencia
-java -cp out testes.TesteAnalise
-java -cp out testes.TesteGerenciadores
-```
-
-O GitHub Actions também compila os arquivos Java e executa os testes de persistência, análise de progresso e risco e gerenciadores. O fluxo é executado quando há alterações nas branches `main`, `marilia`, `amanda` e `livia`, e em Pull Requests direcionados à `main`.
+O GitHub Actions compila os arquivos Java quando há alterações nas branches `main`, `marilia`, `amanda` e `livia`, e em Pull Requests direcionados à `main`.
