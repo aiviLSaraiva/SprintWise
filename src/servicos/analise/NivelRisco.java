@@ -1,12 +1,14 @@
 package analise;
 
-public enum NivelRisco {
+public enum NivelRisco { //defineos valores possiveis da classificacao de risco
 
     SEM_RISCO("Sem risco (projeto concluído)"),
     BAIXO("Baixo"),
     MEDIO("Médio"),
     ALTO("Alto");
 
+    /*os valores enum tem uma ordem natural, que e a ordem que foram escritos
+     SEM_RISCO < BAIXO < MEDIO < ALTO*/
     private final String rotulo;
 
     NivelRisco(String rotulo) {
@@ -22,3 +24,4 @@ public enum NivelRisco {
         return rotulo;
     }
 }
+
