@@ -18,12 +18,9 @@ import persistencia.DadosProjeto;
 import persistencia.GerenciadorArquivos;
 import gerenciamento.TarefaManager;
 
-// Testa o salvamento e a recuperação dos dados, incluindo a preservação das associações e o tratamento de erros.
 public class TestePersistencia {
 
-// Executa os testes de persistência e lança AssertionError se algum dado não for preservado.
     public static void main(String[] args) throws Exception {
-        // Monta dados de exemplo com disciplina, projeto, tarefas e eventos.
         Disciplina disciplina = new Disciplina(
                 "Programação Orientada a Objetos", "Professor", "POO");
 
@@ -47,7 +44,6 @@ public class TestePersistencia {
                 disciplina, "Herança e polimorfismo");
         disciplina.adicionarAtividade(prova);
 
-        // Organiza os objetos nas listas que serão entregues à classe DadosProjeto.
         List<Disciplina> disciplinas = new ArrayList<>();
         disciplinas.add(disciplina);
         List<Projeto> projetos = new ArrayList<>();
@@ -62,16 +58,13 @@ public class TestePersistencia {
         List<Extracurricular> extracurriculares = new ArrayList<>();
         extracurriculares.add(extracurricular);
 
-        // Cria uma pasta temporária para não mexer nos arquivos reais do usuário.
         Path pastaTeste = Files.createTempDirectory("sprintwise-teste-");
         java.io.File arquivoTeste = pastaTeste.resolve("sprintwise.dat").toFile();
 
-        // Confere o comportamento esperado quando o arquivo ainda não existe.
         if (GerenciadorArquivos.carregar(arquivoTeste) != null) {
             throw new AssertionError("Um arquivo inexistente deveria retornar null.");
         }
 
-        // Salva os dados de exemplo e depois carrega o arquivo para conferir o resultado.
         GerenciadorArquivos.salvar(
                 new DadosProjeto(disciplinas, projetos, eventos, extracurriculares), arquivoTeste);
         DadosProjeto dadosCarregados = GerenciadorArquivos.carregar(arquivoTeste);
@@ -84,7 +77,6 @@ public class TestePersistencia {
             throw new AssertionError("As listas não foram salvas corretamente.");
         }
 
-        // Recupera os objetos carregados para verificar se seus dados e vínculos continuam corretos.
         Disciplina disciplinaCarregada = dadosCarregados.getDisciplinas().get(0);
         Projeto projetoCarregado = dadosCarregados.getProjetos().get(0);
         Tarefa tarefaCarregada = projetoCarregado.listarTarefas().get(0);
@@ -103,7 +95,6 @@ public class TestePersistencia {
             throw new AssertionError("A associação extracurricular não foi preservada.");
         }
 
-        // Recria a lista de componentes e verifica se tarefas independentes também foram recuperadas.
         List<Componente> componentesCarregados = new ArrayList<Componente>();
         componentesCarregados.addAll(dadosCarregados.getDisciplinas());
         componentesCarregados.addAll(dadosCarregados.getExtracurriculares());
@@ -137,7 +128,6 @@ public class TestePersistencia {
             throw new AssertionError("As associações não foram preservadas.");
         }
 
-        // Simula um arquivo inválido para testar o tratamento de erro na leitura.
         Path arquivoCorrompido = pastaTeste.resolve("arquivo-corrompido.dat");
         Files.writeString(arquivoCorrompido, "conteudo inválido");
 
@@ -151,7 +141,6 @@ public class TestePersistencia {
             throw new AssertionError("Um arquivo inválido deveria gerar erro de leitura.");
         }
 
-        // Usa um destino inválido para verificar se o erro de gravação é identificado.
         Path destinoInvalido = pastaTeste.resolve("destino-invalido");
         Files.createDirectory(destinoInvalido);
 
@@ -167,7 +156,6 @@ public class TestePersistencia {
             throw new AssertionError("Salvar em uma pasta deveria gerar erro de gravação.");
         }
 
-        // Apaga os arquivos e a pasta temporária criados durante o teste.
         Files.deleteIfExists(arquivoCorrompido);
         Files.deleteIfExists(destinoInvalido);
         Files.deleteIfExists(arquivoTeste.toPath());
