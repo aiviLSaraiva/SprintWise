@@ -3,7 +3,11 @@ package modelo;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
+//herda de atividade, tem titulo, descricao e componente
 public class Evento extends Atividade {
+
+    /*programa salva os dados em arquivos transformando objetos em bytes
+     o numero eh a versao do arquivo, java confere se a classe ainda eh compativel*/
     private static final long serialVersionUID = 1L;
     private LocalDate data;
     private LocalTime hora;
@@ -15,9 +19,11 @@ public class Evento extends Atividade {
 
     public Evento(String titulo, String descricao, LocalDate data, LocalTime hora,
                   Componente componente, TipoEvento tipo) {
-        super(titulo, descricao, componente);
+        super(titulo, descricao, componente);//chama o construtor da classe atividade, que guarda titulo, descricao e componente
         validarDataHora(data, hora);
         if (tipo == null) throw new IllegalArgumentException("O tipo do evento não pode ser nulo.");
+
+        //prova deve ser tratada de uma forma diferente, precissa do campo conteudo que so a classe prova tem
         if (tipo == TipoEvento.PROVA && !(this instanceof Prova)) {
             throw new IllegalArgumentException("Para cadastrar uma prova, use a classe Prova.");
         }
@@ -28,6 +34,9 @@ public class Evento extends Atividade {
 
     public LocalDate getData() { return data; }
     public LocalTime getHora() { return hora; }
+
+    /*componente pode ser disciplina ou atividade extracurricular,
+     devole disciplina quando o componente eh uma e null quando nao eh*/
     public Disciplina getDisciplina() {
         return getComponente() instanceof Disciplina ? (Disciplina) getComponente() : null;
     }
@@ -47,10 +56,12 @@ public class Evento extends Atividade {
         this.hora = hora;
     }
 
+    //hora opcional
     private void validarDataHora(LocalDate data, LocalTime hora) {
         if (data == null) throw new IllegalArgumentException("A data do evento é obrigatória.");
     }
 
+    //faz o evento aparecer pelo título quando a tela coloca numa lista ou caixa de selecao
     @Override
     public String toString() { return getTitulo(); }
 }
