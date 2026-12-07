@@ -1,5 +1,6 @@
 package modelo;
 
+// Enumeração que reúne os tipos de evento disponíveis no sistema e seus rótulos de exibição.
 public enum TipoEvento {
     PROVA("Prova"),
     SEMINARIO("Seminário"),
@@ -13,8 +14,11 @@ public enum TipoEvento {
         this.rotulo = rotulo;
     }
 
+    // Retorna o rótulo de exibição do tipo.
+
     public String getRotulo() { return rotulo; }
 
     @Override
+    // Usa o rótulo como representação textual.
     public String toString() { return rotulo; }
 }
