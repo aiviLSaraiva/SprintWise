@@ -10,31 +10,28 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 
-// Sem estado: recebe a data de referência ("hoje") em cada chamada,
-// o que facilita os testes e evita resultados desatualizados.
-// Aplica-se apenas a projetos e tarefas, nunca a eventos (RN07).
 public class AnalisadorRisco {
 
-    // RN06
     public static final int DIAS_RISCO_ALTO = 3;
     public static final int DIAS_RISCO_MEDIO = 7;
 
-    // RF04: tarefa "próxima do vencimento" (a proposta não fixa o valor).
+
     public static final int DIAS_TAREFA_PROXIMA = 3;
 
+    //essa classe usa um AnalisadorProgresso por dentro, para reaproveitar o que ele ja sabe
+    //(contar tarefas concluidas, ver se o projeto ta concluido)
     private final AnalisadorProgresso progresso = new AnalisadorProgresso();
 
-    // ---------- Tarefas ----------
 
-    // Atrasada: não concluída e com prazo anterior a hoje.
+    // atrasada: nao concluida e com prazo anterior a hoje
     public boolean tarefaAtrasada(Tarefa tarefa, LocalDate hoje) {
         validar(tarefa, hoje);
         return !AnalisadorProgresso.tarefaConcluida(tarefa)
             && tarefa.getPrazoEntrega().isBefore(hoje);
     }
 
-    // Próxima do prazo: não concluída, não atrasada e vencendo em até
-    // DIAS_TAREFA_PROXIMA dias (o próprio dia de hoje conta).
+    // proxima do prazo: nao concluida, nao atrasada e vencendo em ate
+    // DIAS_TAREFA_PROXIMA dias (o proprio dia de hoje conta)
     public boolean tarefaProxima(Tarefa tarefa, LocalDate hoje) {
         validar(tarefa, hoje);
 
@@ -42,12 +39,15 @@ public class AnalisadorRisco {
             return false;
         }
 
-        long dias = ChronoUnit.DAYS.between(hoje, tarefa.getPrazoEntrega());
-        return dias >= 0 && dias <= DIAS_TAREFA_PROXIMA;
+        long dias = ChronoUnit.DAYS.between(hoje, tarefa.getPrazoEntrega()); /*conta quantos dias faltam,
+                                           da positivo se o prazo ta no futuro e negativo se ja passou*/
+        return dias >= 0 && dias <= DIAS_TAREFA_PROXIMA; /*esta proxima quando faltam de 0 a 3 dias,
+                                           dias >= 0 existe para excluir tarefas atrasadas */
     }
 
+    //percorre uma lista de tarefas, ordena pelo prazo e devolve uma lista
     public List<Tarefa> tarefasAtrasadas(Collection<Tarefa> tarefas,
-                                         LocalDate hoje) {
+                                         LocalDate hoje) { //parametro collection eh um tipo mais geral que list
         List<Tarefa> resultado = new ArrayList<>();
         for (Tarefa tarefa : tarefas) {
             if (tarefaAtrasada(tarefa, hoje)) {
@@ -70,10 +70,7 @@ public class AnalisadorRisco {
         return List.copyOf(resultado);
     }
 
-    // ---------- Projetos ----------
 
-    // RN06. "Pendente" aqui significa não concluída (Pendente ou
-    // Em andamento), conforme a RN04.
     public ResultadoRisco classificar(Projeto projeto, LocalDate hoje) {
 
         if (projeto == null || hoje == null) {
@@ -88,17 +85,17 @@ public class AnalisadorRisco {
         List<Tarefa> tarefas = projeto.listarTarefas();
         int total = tarefas.size();
 
-        // Projeto sem tarefas: não há andamento a medir, então o risco
-        // depende só de quão perto está o prazo final.
+        // projeto sem tarefas: nao ha andamento a medir, entao o risco
+        // depende so de quao perto esta o prazo final.
         if (total == 0) {
-            return classificarSemTarefas(projeto, hoje);
+            return classificarSemTarefas(projeto, hoje); //um metodo a parte eh chamado
         }
         int pendentes = total - progresso.tarefasConcluidas(projeto);
-        long atrasadas = tarefas.stream()
-            .filter(t -> tarefaAtrasada(t, hoje)).count();
+        long atrasadas = tarefas.stream().filter(t -> tarefaAtrasada(t, hoje)).count();/*.steam() transforma a lista em fluxo,
+        .filter() mantem so as tarefas que passaram no teste e .count() conta quantas sobraram. "t -> tarefaAtrasada(t, hoje)" funciona
+            como uma"mini funcao" que diz que para cada t, pergunte se esta atrasada*/
         long dias = ChronoUnit.DAYS.between(hoje, projeto.getPrazoFinal());
 
-        // Risco alto: qualquer um dos dois critérios basta.
         List<String> motivosAlto = new ArrayList<>();
 
         if (atrasadas > 0) {
@@ -115,7 +112,7 @@ public class AnalisadorRisco {
             return new ResultadoRisco(NivelRisco.ALTO, motivosAlto);
         }
 
-        // Risco médio.
+
         if (dias <= DIAS_RISCO_MEDIO && pendentes > 0) {
             return new ResultadoRisco(NivelRisco.MEDIO, List.of(
                 descreverPrazo(dias) + " e ainda há tarefas pendentes ("
@@ -126,14 +123,10 @@ public class AnalisadorRisco {
             List.of("Nenhum fator de risco identificado."));
     }
 
-    // Mais de 7 dias: baixo; de 4 a 7 dias: médio; até 3 dias (ou já
-    // vencido): alto. Usa os mesmos limites da RN06.
-    private ResultadoRisco classificarSemTarefas(Projeto projeto,
-                                                 LocalDate hoje) {
+    private ResultadoRisco classificarSemTarefas(Projeto projeto, LocalDate hoje) {
 
         long dias = ChronoUnit.DAYS.between(hoje, projeto.getPrazoFinal());
-        String motivo = "Projeto sem tarefas cadastradas: "
-            + descreverPrazo(dias).toLowerCase();
+        String motivo = "Projeto sem tarefas cadastradas: " + descreverPrazo(dias).toLowerCase(); //deixa a frase em minusculas para encaixar dps dos dois pontos
 
         if (dias <= DIAS_RISCO_ALTO) {
             return new ResultadoRisco(NivelRisco.ALTO, List.of(motivo));
@@ -146,11 +139,12 @@ public class AnalisadorRisco {
         return new ResultadoRisco(NivelRisco.BAIXO, List.of(motivo));
     }
 
-    // Projetos de risco alto ou médio, do mais crítico para o menos,
-    // desempatando pelo prazo final mais próximo.
+    // projetos de risco alto ou medio, do mais critico para o menos,
+    // desempatando pelo prazo final mais proximo.
     public List<Projeto> projetosQueDemandamAtencao(
             Collection<Projeto> projetos, LocalDate hoje) {
 
+        //filtra os projetos com risco alto ou medio e dps ordena utilizando o enum
         List<Projeto> resultado = new ArrayList<>();
         for (Projeto projeto : projetos) {
             NivelRisco nivel = classificar(projeto, hoje).getNivel();
@@ -158,11 +152,11 @@ public class AnalisadorRisco {
                 resultado.add(projeto);
             }
         }
-
+        /*em caso de empate, pelo prazo final mais proximo. "(Projeto p) ->" declara o tipo de parâmetro da "funcao",
+         o que prescisa saber para entender a ordenacao*/
         resultado.sort(
-            Comparator.comparing(
-                    (Projeto p) -> classificar(p, hoje).getNivel(),
-                    Comparator.reverseOrder())
+            Comparator.comparing((Projeto p) -> classificar(p, hoje).getNivel(),
+                            Comparator.reverseOrder())
                 .thenComparing(Projeto::getPrazoFinal));
 
         return List.copyOf(resultado);
@@ -185,3 +179,4 @@ public class AnalisadorRisco {
         }
     }
 }
+
