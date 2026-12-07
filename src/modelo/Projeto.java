@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+// Representa um projeto acadêmico, com prazo final, data de criação e uma lista de tarefas.
 public class Projeto extends Atividade {
     private static final long serialVersionUID = 1L;
     private LocalDate prazoFinal;
@@ -19,11 +20,17 @@ public class Projeto extends Atividade {
         this.tarefas = new ArrayList<>();
     }
 
+    // Retorna a disciplina associada, quando houver.
+
     public Disciplina getDisciplina() {
         return getComponente() instanceof Disciplina ? (Disciplina) getComponente() : null;
     }
+    // Retorna a data limite do projeto.
     public LocalDate getPrazoFinal() { return prazoFinal; }
+    // Retorna a data em que o projeto foi criado.
     public LocalDate getDataCriacao() { return dataCriacao; }
+
+    // Altera o prazo final, sem permitir que fique antes do prazo de uma tarefa.
 
     public void setPrazoFinal(LocalDate prazoFinal) {
         validarDatas(prazoFinal, dataCriacao);
@@ -35,10 +42,14 @@ public class Projeto extends Atividade {
         this.prazoFinal = prazoFinal;
     }
 
+    // Atualiza a data de criação depois de validar as datas.
+
     public void setDataCriacao(LocalDate dataCriacao) {
         validarDatas(prazoFinal, dataCriacao);
         this.dataCriacao = dataCriacao;
     }
+
+    // Vincula uma tarefa ao projeto após conferir associação, prazo e título duplicado.
 
     public void adicionarTarefa(Tarefa tarefa) {
         if (tarefa == null) throw new IllegalArgumentException("A tarefa não pode ser nula.");
@@ -52,11 +63,17 @@ public class Projeto extends Atividade {
         if (!tarefas.contains(tarefa)) tarefas.add(tarefa);
     }
 
+    // Remove uma tarefa da lista do projeto.
+
     public void removerTarefa(Tarefa tarefa) {
         if (!tarefas.remove(tarefa)) throw new IllegalArgumentException("Tarefa não encontrada no projeto.");
     }
 
+    // Retorna uma lista que não permite alterações diretas nas tarefas do projeto.
+
     public List<Tarefa> listarTarefas() { return Collections.unmodifiableList(tarefas); }
+
+    // Garante que as datas existam e que o prazo não seja anterior à criação.
 
     private void validarDatas(LocalDate prazo, LocalDate criacao) {
         if (prazo == null || criacao == null || prazo.isBefore(criacao)) {
@@ -65,5 +82,6 @@ public class Projeto extends Atividade {
     }
 
     @Override
+    // Retorna o título para exibição.
     public String toString() { return getTitulo(); }
 }
