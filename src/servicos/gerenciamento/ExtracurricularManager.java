@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import modelo.Extracurricular;
 
-// Centraliza o cadastro, a busca, a edição, a listagem e a remoção de atividades extracurriculares.
 public class ExtracurricularManager {
     private final List<Extracurricular> atividades;
 
@@ -13,7 +12,6 @@ public class ExtracurricularManager {
         this.atividades = atividades;
     }
 
-    // Valida e cadastra uma atividade, impedindo nomes repetidos.
 
     public void cadastrar(Extracurricular atividade) {
         if (atividade == null) throw new IllegalArgumentException("A atividade não pode ser nula.");
@@ -22,7 +20,6 @@ public class ExtracurricularManager {
         atividades.add(atividade);
     }
 
-    // Procura uma atividade pelo nome e informa quando ela não existe.
 
     public Extracurricular buscar(String nome) {
         Extracurricular encontrada = buscarSemErro(nome);
@@ -30,7 +27,6 @@ public class ExtracurricularManager {
         return encontrada;
     }
 
-    // Atualiza nome e descrição de uma atividade cadastrada.
 
     public void editar(Extracurricular atividade, String nome, String descricao) {
         if (!atividades.contains(atividade)) throw new IllegalArgumentException("Atividade extracurricular não encontrada.");
@@ -41,7 +37,6 @@ public class ExtracurricularManager {
         atividade.setDescricao(descricao);
     }
 
-    // Remove a atividade somente quando ela não possui outras atividades vinculadas.
 
     public void remover(Extracurricular atividade) {
         if (!atividades.contains(atividade)) throw new IllegalArgumentException("Atividade extracurricular não encontrada.");
@@ -49,11 +44,9 @@ public class ExtracurricularManager {
         atividades.remove(atividade);
     }
 
-    // Retorna uma cópia da lista de atividades.
 
     public List<Extracurricular> listar() { return List.copyOf(atividades); }
 
-    // Procura pelo nome e retorna null quando não encontra, sem lançar exceção.
 
     private Extracurricular buscarSemErro(String nome) {
         if (nome == null) return null;
@@ -61,7 +54,6 @@ public class ExtracurricularManager {
         return null;
     }
 
-    // Verifica se o nome foi preenchido.
 
     private void validarNome(String nome) {
         if (nome == null || nome.isBlank()) throw new IllegalArgumentException("O nome não pode ser vazio.");
