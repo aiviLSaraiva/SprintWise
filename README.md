@@ -4,7 +4,7 @@
 
 Projeto final da disciplina **Programação Orientada a Objetos (TI0142)** — UFC, semestre 2026/2.
 
-> **Status:** código integrado e testado; relatório e apresentação em preparação.
+> **Status:** código-fonte integrado; relatório e apresentação em preparação.
 
 ## 1. Visão geral
 
@@ -121,7 +121,7 @@ Os dados são salvos localmente e carregados quando o programa é iniciado novam
 
 ## 5. Divisão de responsabilidades
 
-A implementação foi dividida entre os integrantes da equipe, com participação compartilhada em testes, revisão e integração.
+A implementação foi dividida entre os integrantes da equipe, com participação compartilhada na revisão e integração.
 
 | Frente | Responsabilidades |
 |---|---|
@@ -137,7 +137,7 @@ A implementação foi dividida entre os integrantes da equipe, com participaçã
 
 ## 7. Organização dos arquivos
 
-O código-fonte está organizado em `src/modelo`, `src/servicos`, `src/menus` e `src/persistencia`. Os testes automatizados ficam em `src/testes`, os dados salvos em `data` e os documentos em `docs`.
+O código-fonte está organizado em `src/modelo`, `src/servicos`, `src/menus` e `src/persistencia`. Os dados salvos ficam em `data` e os documentos do projeto em `docs`.
 
 O arquivo [docs/ARQUITETURA.md](docs/ARQUITETURA.md) explica a organização dos pacotes e como compilar e executar o programa.
 
