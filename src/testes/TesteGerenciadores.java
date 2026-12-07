@@ -19,9 +19,12 @@ import modelo.Prova;
 import modelo.TipoEvento;
 import modelo.Tarefa;
 
+// Testa as operações dos gerenciadores: cadastro, edição, busca, filtros, associações e remoções.
 public class TesteGerenciadores {
 
+// Executa os testes dos gerenciadores usando listas temporárias em memória.
     public static void main(String[] args) {
+        // Cria as listas que simulam os dados armazenados pelo sistema.
         List<Disciplina> disciplinas = new ArrayList<>();
         List<Projeto> projetos = new ArrayList<>();
         List<Evento> eventos = new ArrayList<>();
@@ -32,23 +35,27 @@ public class TesteGerenciadores {
         TarefaManager tarefasManager = new TarefaManager(projetos, componentes);
         EventoManager eventosManager = new EventoManager(eventos, componentes);
 
+        // Confere que o professor pode ficar vazio e que a disciplina pode ser removida sem atividades.
         Disciplina semProfessor = new Disciplina("Cálculo", "", "CALC1");
         disciplinasManager.cadastrar(semProfessor);
         if (!semProfessor.getProfessor().isEmpty()) throw new AssertionError("Professor opcional deveria ser aceito.");
         disciplinasManager.remover(semProfessor);
 
+        // Testa cadastro, busca e edição de uma disciplina.
         Disciplina poo = new Disciplina("POO", "Professor A", "POO1");
         disciplinasManager.cadastrar(poo);
         componentes.add(poo);
         if (disciplinasManager.buscar("POO1") != poo) throw new AssertionError("Busca de disciplina falhou.");
         disciplinasManager.editar(poo, "Programação Orientada a Objetos", "Professor B", "POO1");
 
+        // Usa uma data fixa para que os testes de prazo tenham resultados previsíveis.
         LocalDate hoje = LocalDate.of(2026, 12, 6);
         Projeto projeto = new Projeto("SprintWise", "Projeto da disciplina",
                 hoje.plusDays(20), hoje, poo);
         projetosManager.cadastrar(projeto);
         if (projetosManager.buscar("SprintWise") != projeto) throw new AssertionError("Busca de projeto falhou.");
 
+        // Testa o cadastro, a busca, a edição e os filtros de tarefas.
         Tarefa tarefa = new Tarefa("Interface", "Criar telas",
                 hoje.plusDays(5), "Alta", "Pendente", poo, projeto);
         tarefasManager.cadastrar(projeto, tarefa);
@@ -67,6 +74,7 @@ public class TesteGerenciadores {
             throw new AssertionError("Cadastro, edição ou filtros de tarefa falharam.");
         }
 
+        // Verifica se o gerenciador impede eventos sem componente cadastrado.
         boolean bloqueouEventoSemComponente = false;
         try {
             eventosManager.cadastrar(new Evento("Sem vínculo", "", hoje.plusDays(1), null, null));
@@ -84,6 +92,7 @@ public class TesteGerenciadores {
         }
         if (!bloqueouComponenteNaoCadastrado) throw new AssertionError("Evento em componente não cadastrado deveria ser bloqueado.");
 
+        // Testa cadastro e consultas de eventos e provas.
         Evento evento = new Evento("Apresentação", "Entrega do projeto",
                 hoje.plusDays(3), LocalTime.of(10, 0), poo);
         eventosManager.cadastrar(evento);
@@ -99,6 +108,7 @@ public class TesteGerenciadores {
             throw new AssertionError("Consultas, ordem ou associações de eventos falharam.");
         }
 
+        // Confere se títulos repetidos no mesmo componente são recusados.
         boolean bloqueouDuplicado = false;
         try {
             eventosManager.cadastrar(new Evento("apresentação", "",
@@ -131,6 +141,7 @@ public class TesteGerenciadores {
             throw new AssertionError("Não deveria aceitar prova sem conteúdo.");
         }
 
+        // Testa uma edição válida e garante que uma edição inválida não altere os dados.
         eventosManager.editar(evento, "Apresentação final", "Entrega final",
                 hoje.plusDays(4), LocalTime.of(11, 0));
         boolean manteveEventoAposEdicaoInvalida = false;
@@ -171,6 +182,7 @@ public class TesteGerenciadores {
             throw new AssertionError("Cadastro inválido de tarefa deixou alteração parcial.");
         }
 
+        // Verifica se a remoção também limpa as associações com o componente.
         eventosManager.remover(evento);
         eventosManager.remover(prova);
         if (poo.getAtividades().contains(evento) || poo.getAtividades().contains(prova)) {
@@ -182,6 +194,7 @@ public class TesteGerenciadores {
             throw new AssertionError("Remoção de tarefa deixou associação pendente.");
         }
 
+        // Confere se um projeto com tarefas não pode ser excluído antes de remover seus vínculos.
         Projeto projetoComTarefa = new Projeto("Outro projeto", "",
                 hoje.plusDays(10), hoje, poo);
         projetosManager.cadastrar(projetoComTarefa);
@@ -219,6 +232,7 @@ public class TesteGerenciadores {
         projetosManager.remover(projeto);
         disciplinasManager.remover(poo);
 
+        // Testa tarefas independentes vinculadas a uma atividade extracurricular.
         List<Extracurricular> extras = new ArrayList<>();
         ExtracurricularManager extrasManager = new ExtracurricularManager(extras);
         Extracurricular pesquisa = new Extracurricular("Iniciação científica", "Pesquisa acadêmica");
@@ -245,6 +259,7 @@ public class TesteGerenciadores {
         extrasManager.remover(pesquisa);
         componentes.remove(pesquisa);
 
+        // Confere que um projeto pode existir sem estar associado a um componente.
         Projeto independente = new Projeto("Projeto pessoal", "Sem componente",
                 hoje.plusDays(8), hoje, null);
         projetosManager.cadastrar(independente);
