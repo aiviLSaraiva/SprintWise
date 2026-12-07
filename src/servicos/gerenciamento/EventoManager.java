@@ -11,6 +11,8 @@ import modelo.Evento;
 import modelo.TipoEvento;
 
 public class EventoManager {
+
+    //o gerenciador guarda referencias a duas listas, não cria essas listas mas recebe de fora
     private final List<Evento> eventos;
     private final List<Componente> componentes;
 
@@ -27,8 +29,8 @@ public class EventoManager {
             throw new IllegalArgumentException("Selecione uma disciplina ou atividade cadastrada para o evento.");
         }
         verificarTitulo(evento, evento.getTitulo(), evento.getComponente());
-        evento.getComponente().adicionarAtividade(evento);
-        eventos.add(evento);
+        evento.getComponente().adicionarAtividade(evento); // evento cadastrado na espectiva disciplina
+        eventos.add(evento); //evento cadastrado na lista geral do gerenciador, para consulta cronologica
     }
 
     public void editar(Evento evento, String titulo, String descricao, LocalDate data, LocalTime hora) {
@@ -48,13 +50,15 @@ public class EventoManager {
     }
 
     public List<Evento> listar() {
-        List<Evento> resultado = new ArrayList<>(eventos);
+        List<Evento> resultado = new ArrayList<>(eventos); // faz uma copia da lista para ordenar sem baguncar a original
         resultado.sort(Comparator.comparing(Evento::getData,
-                Comparator.nullsLast(Comparator.naturalOrder()))
-                .thenComparing(Evento::getHora, Comparator.nullsLast(Comparator.naturalOrder())));
-        return List.copyOf(resultado);
+                Comparator.nullsLast(Comparator.naturalOrder()))//ordena pela data
+                .thenComparing(Evento::getHora, Comparator.nullsLast(Comparator.naturalOrder())));/*ordena pela hora quando a data eh igual
+                                                                                         num mesmo dia, eventos sem hora ficam por ultimo*/
+        return List.copyOf(resultado);//deole a lista que nao pode ser alterada
     }
 
+    //percore os eventos ja ordenados e os que tem data de hj, percorre em diante
     public List<Evento> listarProximos(LocalDate hoje, int limite) {
         if (hoje == null || limite <= 0) throw new IllegalArgumentException("Data e limite inválidos.");
         List<Evento> resultado = new ArrayList<>();
@@ -67,6 +71,7 @@ public class EventoManager {
         return List.copyOf(resultado);
     }
 
+    //percorre a lista ordenada e guarda apenas o do mesmo tipo
     public List<Evento> listarPorTipo(TipoEvento tipo) {
         if (tipo == null) throw new IllegalArgumentException("O tipo do evento não pode ser nulo.");
         List<Evento> resultado = new ArrayList<>();
@@ -74,6 +79,7 @@ public class EventoManager {
         return List.copyOf(resultado);
     }
 
+    //delea para listarPorComponente pois discilina eh um tipo de componente
     public List<Evento> listarPorDisciplina(Disciplina disciplina) {
         if (disciplina == null) throw new IllegalArgumentException("A disciplina não pode ser nula.");
         return listarPorComponente(disciplina);
@@ -93,10 +99,11 @@ public class EventoManager {
 
     private void verificarTitulo(Evento evento, String titulo, Componente componente) {
         for (Evento atual : eventos) {
-            if (atual != evento && atual.getComponente() == componente
-                    && atual.getTitulo().equalsIgnoreCase(titulo)) {
+            if (atual != evento && atual.getComponente() == componente //ao editar, o evento ja esta na lista. o "==" confere se eh a mesma disciplina
+                    && atual.getTitulo().equalsIgnoreCase(titulo)) { //ignora letras mausculas(prova 1 == Prova 1)
                 throw new IllegalArgumentException("Já existe um evento com esse título neste componente.");
             }
         }
     }
 }
+
