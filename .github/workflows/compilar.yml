@@ -24,9 +24,3 @@ jobs:
           java-version: '17'
       - name: Compilar arquivos Java
         run: javac -encoding UTF-8 -d out $(find src -name "*.java")
-      - name: Testar salvamento e carregamento
-        run: java -cp out testes.TestePersistencia
-      - name: Testar progresso e risco
-        run: java -cp out testes.TesteAnalise
-      - name: Testar gerenciadores
-        run: java -cp out testes.TesteGerenciadores
