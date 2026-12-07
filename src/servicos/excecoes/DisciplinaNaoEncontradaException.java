@@ -6,4 +6,3 @@ package excecoes;
             super(mensagem);
         }
     }
-}
