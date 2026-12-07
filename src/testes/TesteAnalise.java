@@ -10,10 +10,8 @@ import modelo.Disciplina;
 import modelo.Projeto;
 import modelo.Tarefa;
 
-// Testa os cálculos de progresso e as regras de classificação de risco dos projetos.
 public class TesteAnalise {
 
-// Monta projetos de teste com a quantidade e os status de tarefas recebidos.
     private static Projeto criarProjeto(Disciplina disciplina, LocalDate hoje,
                                         String titulo, int dias, String... status) {
         LocalDate prazoFinal = hoje.plusDays(dias);
@@ -29,20 +27,17 @@ public class TesteAnalise {
         return projeto;
     }
 
-// Executa os cenários de teste e interrompe com AssertionError quando algum resultado está incorreto.
     public static void main(String[] args) {
         LocalDate hoje = LocalDate.of(2026, 12, 6);
         Disciplina disciplina = new Disciplina("POO", "Professor", "POO1");
         AnalisadorProgresso progresso = new AnalisadorProgresso();
         AnalisadorRisco risco = new AnalisadorRisco();
 
-        // Verifica o comportamento de um projeto sem tarefas.
         Projeto vazio = criarProjeto(disciplina, hoje, "Vazio", 20);
         if (progresso.percentualConclusao(vazio) != 0.0) {
             throw new AssertionError("Projeto sem tarefas deveria ter 0% de progresso.");
         }
 
-        // Confere o percentual de conclusão e se ele muda quando o status de uma tarefa é atualizado.
         Projeto parcial = criarProjeto(disciplina, hoje, "Parcial", 20,
                 "Concluída", "Pendente", "Pendente", "Em andamento");
         if (progresso.totalTarefas(parcial) != 4
@@ -55,7 +50,6 @@ public class TesteAnalise {
             throw new AssertionError("O progresso não acompanhou a mudança de status.");
         }
 
-        // Verifica o caso em que todas as tarefas já foram concluídas.
         Projeto completo = criarProjeto(disciplina, hoje, "Completo", 20,
                 "Concluída", "Concluída");
         if (progresso.percentualConclusao(completo) != 100.0
@@ -63,7 +57,6 @@ public class TesteAnalise {
             throw new AssertionError("Projeto com todas as tarefas concluídas deveria ter 100%.");
         }
 
-        // Prepara tarefas com prazos diferentes para testar atraso e proximidade do vencimento.
         Projeto base = criarProjeto(disciplina, hoje, "Base", 20);
         Tarefa atrasada = new Tarefa("Atrasada", "", hoje.minusDays(1),
                 "Alta", "Pendente", disciplina, base);
@@ -95,7 +88,6 @@ public class TesteAnalise {
             throw new AssertionError("Listagem de tarefas atrasadas ou próximas incorreta.");
         }
 
-        // Compara projetos com diferentes prazos e quantidades de tarefas pendentes.
         Projeto riscoAlto = criarProjeto(disciplina, hoje, "Alto", 3,
                 "Pendente", "Pendente", "Concluída");
         Projeto riscoMedio = criarProjeto(disciplina, hoje, "Médio", 3,
@@ -115,7 +107,6 @@ public class TesteAnalise {
             throw new AssertionError("Classificação de risco por prazo e tarefas incorreta.");
         }
 
-        // Testa a classificação de risco quando o projeto ainda não possui tarefas.
         Projeto semTarefasAlto = criarProjeto(disciplina, hoje, "Sem tarefas alto", 3);
         Projeto semTarefasMedio = criarProjeto(disciplina, hoje, "Sem tarefas médio", 4);
         Projeto semTarefasBaixo = criarProjeto(disciplina, hoje, "Sem tarefas baixo", 8);
@@ -128,7 +119,6 @@ public class TesteAnalise {
             throw new AssertionError("Classificação ou justificativa de projeto sem tarefas incorreta.");
         }
 
-        // Confere se a classificação é recalculada quando o prazo do projeto muda.
         Projeto projetoDinamico = new Projeto("Dinâmico", "",
                 hoje.plusDays(20), hoje.minusDays(10), disciplina);
         projetoDinamico.adicionarTarefa(new Tarefa("Dinâmica 1", "", hoje.plusDays(2),
@@ -143,7 +133,6 @@ public class TesteAnalise {
             throw new AssertionError("O risco não foi recalculado após alterar o prazo.");
         }
 
-        // Verifica se a lista de projetos que precisam de atenção vem na ordem esperada.
         List<Projeto> atencao = risco.projetosQueDemandamAtencao(
                 List.of(riscoMedio, riscoBaixo, riscoAlto, completo), hoje);
         if (!atencao.equals(List.of(riscoAlto, riscoMedio))) {
