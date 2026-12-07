@@ -13,6 +13,7 @@ import java.util.List;
 // Sem estado: recebe a data de referência ("hoje") em cada chamada,
 // o que facilita os testes e evita resultados desatualizados.
 // Aplica-se apenas a projetos e tarefas, nunca a eventos (RN07).
+// Analisa prazos e tarefas para identificar atrasos, atividades próximas do vencimento e projetos que precisam de atenção.
 public class AnalisadorRisco {
 
     // RN06
@@ -27,6 +28,7 @@ public class AnalisadorRisco {
     // ---------- Tarefas ----------
 
     // Atrasada: não concluída e com prazo anterior a hoje.
+    // Verifica se a tarefa não foi concluída e tem prazo anterior à data de referência.
     public boolean tarefaAtrasada(Tarefa tarefa, LocalDate hoje) {
         validar(tarefa, hoje);
         return !AnalisadorProgresso.tarefaConcluida(tarefa)
@@ -35,6 +37,7 @@ public class AnalisadorRisco {
 
     // Próxima do prazo: não concluída, não atrasada e vencendo em até
     // DIAS_TAREFA_PROXIMA dias (o próprio dia de hoje conta).
+    // Verifica se a tarefa não concluída vence hoje ou dentro dos próximos dias definidos.
     public boolean tarefaProxima(Tarefa tarefa, LocalDate hoje) {
         validar(tarefa, hoje);
 
@@ -45,6 +48,8 @@ public class AnalisadorRisco {
         long dias = ChronoUnit.DAYS.between(hoje, tarefa.getPrazoEntrega());
         return dias >= 0 && dias <= DIAS_TAREFA_PROXIMA;
     }
+
+    // Monta a lista de tarefas atrasadas e ordena pelo prazo mais próximo.
 
     public List<Tarefa> tarefasAtrasadas(Collection<Tarefa> tarefas,
                                          LocalDate hoje) {
@@ -57,6 +62,8 @@ public class AnalisadorRisco {
         resultado.sort(Comparator.comparing(Tarefa::getPrazoEntrega));
         return List.copyOf(resultado);
     }
+
+    // Monta a lista de tarefas próximas do vencimento e ordena pelo prazo.
 
     public List<Tarefa> tarefasProximas(Collection<Tarefa> tarefas,
                                         LocalDate hoje) {
@@ -74,6 +81,7 @@ public class AnalisadorRisco {
 
     // RN06. "Pendente" aqui significa não concluída (Pendente ou
     // Em andamento), conforme a RN04.
+    // Classifica o risco do projeto usando o prazo final e a quantidade de tarefas pendentes.
     public ResultadoRisco classificar(Projeto projeto, LocalDate hoje) {
 
         if (projeto == null || hoje == null) {
@@ -128,6 +136,7 @@ public class AnalisadorRisco {
 
     // Mais de 7 dias: baixo; de 4 a 7 dias: médio; até 3 dias (ou já
     // vencido): alto. Usa os mesmos limites da RN06.
+    // Classifica o risco de um projeto sem tarefas considerando apenas o prazo final.
     private ResultadoRisco classificarSemTarefas(Projeto projeto,
                                                  LocalDate hoje) {
 
@@ -148,6 +157,7 @@ public class AnalisadorRisco {
 
     // Projetos de risco alto ou médio, do mais crítico para o menos,
     // desempatando pelo prazo final mais próximo.
+    // Retorna projetos de risco alto ou médio, priorizando os mais críticos.
     public List<Projeto> projetosQueDemandamAtencao(
             Collection<Projeto> projetos, LocalDate hoje) {
 
@@ -168,6 +178,8 @@ public class AnalisadorRisco {
         return List.copyOf(resultado);
     }
 
+    // Transforma a diferença entre hoje e o prazo em uma mensagem de texto.
+
     private String descreverPrazo(long dias) {
         if (dias < 0) {
             return "Prazo final vencido há " + (-dias) + " dia(s)";
@@ -177,6 +189,8 @@ public class AnalisadorRisco {
         }
         return "Prazo final em " + dias + " dia(s)";
     }
+
+    // Verifica se a tarefa e a data de referência foram informadas.
 
     private void validar(Tarefa tarefa, LocalDate hoje) {
         if (tarefa == null || hoje == null) {
