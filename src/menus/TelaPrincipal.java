@@ -57,6 +57,7 @@ import persistencia.GerenciadorArquivos;
  * Janela principal do SprintWise e ponto de entrada da interface Swing.
  */
 public class TelaPrincipal extends JFrame {
+    // Cores usadas nas telas para manter o mesmo padrão visual.
     private static final Color AZUL_ESCURO = new Color(23, 37, 84);
     private static final Color AZUL_ATIVO = new Color(43, 78, 160);
     private static final Color FUNDO = new Color(245, 247, 251);
@@ -64,13 +65,16 @@ public class TelaPrincipal extends JFrame {
     private static final Color TEXTO_SECUNDARIO = new Color(107, 114, 128);
     private static final Color BRANCO = Color.WHITE;
 
+    // Componentes que controlam a troca de páginas e o título do cabeçalho.
     private final CardLayout gerenciadorDeTelas = new CardLayout();
     private final JPanel areaDeConteudo = new JPanel(gerenciadorDeTelas);
     private final JLabel tituloDaPagina = new JLabel("Visão geral");
     private final Map<String, JButton> botoesDeNavegacao = new LinkedHashMap<String, JButton>();
+    // Listas principais mantidas na memória enquanto o programa está aberto.
     private final List<Disciplina> disciplinas = new ArrayList<Disciplina>();
     private final List<Extracurricular> extracurriculares = new ArrayList<Extracurricular>();
     private final List<Componente> componentes = new ArrayList<Componente>();
+    // Modelos usados pelas JLists para refletir os cadastros na interface.
     private final DefaultListModel<Extracurricular> modeloListaExtracurriculares = new DefaultListModel<Extracurricular>();
     private JList<Extracurricular> listaExtracurriculares;
     private final DefaultListModel<Tarefa> modeloListaTarefasExtras = new DefaultListModel<Tarefa>();
@@ -80,6 +84,7 @@ public class TelaPrincipal extends JFrame {
     private final DefaultListModel<Projeto> modeloListaProjetos = new DefaultListModel<Projeto>();
     private final DefaultListModel<Tarefa> modeloListaTarefas = new DefaultListModel<Tarefa>();
     private final List<Evento> eventos = new ArrayList<Evento>();
+    // Gerenciadores concentram as operações de cadastro e alteração dos dados.
     private final DisciplinaManager gerenciadorDisciplinas = new DisciplinaManager(disciplinas);
     private final ProjetoManager gerenciadorProjetos = new ProjetoManager(projetos);
     private final TarefaManager gerenciadorTarefas = new TarefaManager(projetos, componentes);
@@ -87,12 +92,14 @@ public class TelaPrincipal extends JFrame {
     private final ExtracurricularManager gerenciadorExtracurriculares = new ExtracurricularManager(extracurriculares);
     private final DefaultListModel<Evento> modeloListaEventos = new DefaultListModel<Evento>();
     private JList<Evento> listaEventos;
+    // Referências aos valores exibidos nos cartões do painel inicial.
     private JLabel resumoPendentes;
     private JLabel resumoAtrasadas;
     private JLabel resumoProximas;
     private JLabel resumoEventos;
     private JLabel resumoRisco;
     private JLabel resumoConclusao;
+    // Campos usados pela tela de consultas.
     private JComboBox<String> filtroConsulta;
     private JComboBox<Object> filtroComponenteConsulta;
     private JTextField campoConsulta;
@@ -113,6 +120,7 @@ public class TelaPrincipal extends JFrame {
     }
 
 
+    // Recupera do arquivo os cadastros que já existiam e coloca cada lista na memória do programa.
     private void carregarDados() {
         try {
             DadosProjeto dados = GerenciadorArquivos.carregar();
@@ -131,6 +139,7 @@ public class TelaPrincipal extends JFrame {
         }
     }
 
+    // Reúne as listas atuais e pede à classe de persistência para gravar tudo no arquivo.
     private void salvarDados() {
         DadosProjeto dados = new DadosProjeto(disciplinas, projetos, eventos, extracurriculares);
         try {
@@ -142,6 +151,7 @@ public class TelaPrincipal extends JFrame {
         }
     }
 
+    // Define o tamanho, o comportamento ao fechar e o posicionamento da janela principal.
     private void configurarJanela() {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(1100, 720);
@@ -150,6 +160,7 @@ public class TelaPrincipal extends JFrame {
         setLayout(new BorderLayout());
     }
 
+    // Monta o menu lateral com os botões que levam para cada área do sistema.
     private void montarNavegacao() {
         JPanel menuLateral = new JPanel();
         menuLateral.setBackground(AZUL_ESCURO);
@@ -179,6 +190,7 @@ public class TelaPrincipal extends JFrame {
         add(menuLateral, BorderLayout.WEST);
     }
 
+    // Cria um botão do menu e associa o clique dele à abertura da página correspondente.
     private void adicionarBotaoDeNavegacao(JPanel menu, final String chave, String texto) {
         JButton botao = new JButton(texto);
         botao.setFont(new Font("SansSerif", Font.PLAIN, 14));
@@ -195,6 +207,7 @@ public class TelaPrincipal extends JFrame {
         menu.add(Box.createVerticalStrut(7));
     }
 
+    // Prepara o cabeçalho e a região central onde as telas são exibidas.
     private void montarAreaPrincipal() {
         JPanel areaPrincipal = new JPanel(new BorderLayout());
         areaPrincipal.setBackground(FUNDO);
@@ -221,6 +234,7 @@ public class TelaPrincipal extends JFrame {
         add(areaPrincipal, BorderLayout.CENTER);
     }
 
+    // Cria as telas do sistema e registra cada uma com uma chave usada pelo CardLayout.
     private void registrarTelas() {
         areaDeConteudo.add(criarTelaInicial(), "inicio");
         areaDeConteudo.add(criarTelaDisciplinas(), "disciplinas");
@@ -230,6 +244,7 @@ public class TelaPrincipal extends JFrame {
         areaDeConteudo.add(criarTelaConsultas(), "consultas");
     }
 
+    // Monta o painel de visão geral com os indicadores principais do SprintWise.
     private JPanel criarTelaInicial() {
         JPanel painel = new JPanel(new BorderLayout(0, 20));
         painel.setOpaque(false);
@@ -271,6 +286,7 @@ public class TelaPrincipal extends JFrame {
         return painel;
     }
 
+    // Cria um cartão visual com um título e o valor de um indicador.
     private JPanel criarCartaoResumo(String titulo, JLabel valor) {
         JPanel cartao = new JPanel();
         cartao.setBackground(BRANCO);
@@ -289,6 +305,7 @@ public class TelaPrincipal extends JFrame {
         return cartao;
     }
 
+    // Calcula os totais de tarefas, prazos, eventos e projetos em atenção para atualizar o painel.
     private void atualizarResumo() {
         if (resumoPendentes == null) return;
         LocalDate hoje = LocalDate.now();
@@ -347,6 +364,7 @@ public class TelaPrincipal extends JFrame {
         resumoConclusao.setText(percentual + "%");
     }
 
+    // Monta os campos de pesquisa, os filtros e a lista onde aparecem os resultados.
     private JPanel criarTelaConsultas() {
         JPanel painel = new JPanel(new BorderLayout(0, 16));
         painel.setOpaque(false);
@@ -394,6 +412,7 @@ public class TelaPrincipal extends JFrame {
         return painel;
     }
 
+    // Atualiza as opções do filtro com as disciplinas, atividades e projetos cadastrados.
     private void atualizarComponentesConsulta() {
         if (filtroComponenteConsulta == null) return;
         Object selecionado = filtroComponenteConsulta.getSelectedItem();
@@ -413,6 +432,7 @@ public class TelaPrincipal extends JFrame {
         }
     }
 
+    // Aplica os filtros escolhidos e o texto digitado para montar a lista de resultados.
     private void realizarConsulta() {
         if (filtroConsulta == null || campoConsulta == null) return;
         atualizarComponentesConsulta();
@@ -513,6 +533,7 @@ public class TelaPrincipal extends JFrame {
         }
     }
 
+    // Prepara um cartão visual reutilizado nas áreas da interface.
     private JPanel criarCartao(String titulo, String descricao) {
         JPanel cartao = new JPanel();
         cartao.setBackground(BRANCO);
@@ -537,6 +558,7 @@ public class TelaPrincipal extends JFrame {
         return cartao;
     }
 
+    // Monta a área de disciplinas, com a lista e os comandos de cadastro, edição e exclusão.
     private JPanel criarTelaDisciplinas() {
         JPanel painel = new JPanel(new BorderLayout(0, 18));
         painel.setOpaque(false);
@@ -615,6 +637,7 @@ public class TelaPrincipal extends JFrame {
         return painel;
     }
 
+    // Abre o formulário para cadastrar uma disciplina ou preencher os dados de uma já existente.
     private void abrirFormularioDisciplina(Disciplina disciplina) {
         JTextField campoNome = new JTextField(disciplina == null ? "" : disciplina.getNome(), 22);
         JTextField campoProfessor = new JTextField(disciplina == null ? "" : disciplina.getProfessor(), 22);
@@ -661,6 +684,7 @@ public class TelaPrincipal extends JFrame {
         }
     }
 
+    // Verifica a seleção e abre o formulário da disciplina escolhida para edição.
     private void editarDisciplinaSelecionada() {
         Disciplina selecionada = listaDisciplinas.getSelectedValue();
         if (selecionada == null) {
@@ -670,6 +694,7 @@ public class TelaPrincipal extends JFrame {
         abrirFormularioDisciplina(selecionada);
     }
 
+    // Confirma a exclusão da disciplina selecionada e atualiza os dados salvos.
     private void removerDisciplinaSelecionada() {
         Disciplina selecionada = listaDisciplinas.getSelectedValue();
         if (selecionada == null) {
@@ -694,6 +719,7 @@ public class TelaPrincipal extends JFrame {
         }
     }
 
+    // Refaz a lista exibida na tela usando as disciplinas que estão cadastradas.
     private void atualizarListaDisciplinas() {
         if (modeloListaDisciplinas == null) {
             return;
@@ -705,14 +731,17 @@ public class TelaPrincipal extends JFrame {
     }
 
 
+    // Retorna o nome de um componente para exibir nas listas e nos detalhes.
     private String nomeComponente(Componente componente) {
         return componente == null ? "Sem componente" : componente.getNome();
     }
 
+    // Monta a relação de disciplinas e atividades que podem ser associadas a outros cadastros.
     private List<Componente> componentesDisponiveis() {
         return new ArrayList<Componente>(componentes);
     }
 
+    // Monta a área de atividades extracurriculares e suas tarefas.
     private JPanel criarTelaExtracurriculares() {
         JPanel painel = new JPanel(new BorderLayout(0, 18));
         painel.setOpaque(false);
@@ -812,6 +841,7 @@ public class TelaPrincipal extends JFrame {
         return painel;
     }
 
+    // Abre o formulário para cadastrar ou editar uma atividade extracurricular.
     private void abrirFormularioExtracurricular(Extracurricular atividade) {
         JTextField nome = new JTextField(atividade == null ? "" : atividade.getNome(), 22);
         JTextField descricao = new JTextField(atividade == null ? "" : atividade.getDescricao(), 22);
@@ -839,11 +869,13 @@ public class TelaPrincipal extends JFrame {
         }
     }
 
+    // Atualiza a lista de atividades extracurriculares mostrada na tela.
     private void atualizarListaExtracurriculares() {
         modeloListaExtracurriculares.clear();
         for (Extracurricular atividade : extracurriculares) modeloListaExtracurriculares.addElement(atividade);
     }
 
+    // Mostra as tarefas relacionadas à atividade extracurricular selecionada.
     private void atualizarListaTarefasExtras() {
         modeloListaTarefasExtras.clear();
         Extracurricular selecionada = listaExtracurriculares.getSelectedValue();
@@ -853,6 +885,7 @@ public class TelaPrincipal extends JFrame {
         }
     }
 
+    // Abre o formulário usado para cadastrar ou editar uma tarefa de atividade extra.
     private void abrirFormularioTarefaExtra(Tarefa tarefa) {
         Extracurricular componente = listaExtracurriculares.getSelectedValue();
         if (componente == null) {
@@ -904,6 +937,7 @@ public class TelaPrincipal extends JFrame {
         }
     }
 
+    // Monta a área que reúne projetos e as tarefas de cada projeto.
     private JPanel criarTelaProjetosTarefas() {
         JPanel painel = new JPanel(new BorderLayout(0, 16));
         painel.setOpaque(false);
@@ -1037,6 +1071,7 @@ public class TelaPrincipal extends JFrame {
         return painel;
     }
 
+    // Abre o formulário para cadastrar um projeto ou alterar os dados de um projeto existente.
     private void abrirFormularioProjeto(Projeto projeto) {
         JTextField campoTitulo = new JTextField(projeto == null ? "" : projeto.getTitulo(), 20);
         JTextField campoDescricao = new JTextField(projeto == null ? "" : projeto.getDescricao(), 20);
@@ -1097,6 +1132,7 @@ public class TelaPrincipal extends JFrame {
         }
     }
 
+    // Confere se um projeto foi selecionado e encaminha seus dados para edição.
     private void editarProjetoSelecionado() {
         Projeto selecionado = listaProjetos.getSelectedValue();
         if (selecionado == null) {
@@ -1106,6 +1142,7 @@ public class TelaPrincipal extends JFrame {
         abrirFormularioProjeto(selecionado);
     }
 
+    // Pede confirmação antes de remover o projeto selecionado.
     private void removerProjetoSelecionado() {
         Projeto selecionado = listaProjetos.getSelectedValue();
         if (selecionado == null) {
@@ -1128,6 +1165,7 @@ public class TelaPrincipal extends JFrame {
         }
     }
 
+    // Abre o formulário para cadastrar ou editar uma tarefa do projeto selecionado.
     private void abrirFormularioTarefa(Tarefa tarefa) {
         Projeto projetoSelecionado = listaProjetos.getSelectedValue();
         if (projetoSelecionado == null) {
@@ -1202,6 +1240,7 @@ public class TelaPrincipal extends JFrame {
         }
     }
 
+    // Verifica a tarefa escolhida e abre o formulário de edição.
     private void editarTarefaSelecionada() {
         Tarefa selecionada = listaTarefas.getSelectedValue();
         if (selecionada == null) {
@@ -1211,6 +1250,7 @@ public class TelaPrincipal extends JFrame {
         abrirFormularioTarefa(selecionada);
     }
 
+    // Confirma a exclusão da tarefa e atualiza a lista e o arquivo de dados.
     private void removerTarefaSelecionada() {
         Projeto projeto = listaProjetos.getSelectedValue();
         Tarefa tarefa = listaTarefas.getSelectedValue();
@@ -1230,6 +1270,7 @@ public class TelaPrincipal extends JFrame {
         }
     }
 
+    // Recarrega os projetos na lista e atualiza as tarefas do projeto selecionado.
     private void atualizarListaProjetos() {
         modeloListaProjetos.clear();
         for (Projeto projeto : projetos) {
@@ -1238,6 +1279,7 @@ public class TelaPrincipal extends JFrame {
         atualizarListaTarefas();
     }
 
+    // Mostra as tarefas que pertencem ao projeto atualmente selecionado.
     private void atualizarListaTarefas() {
         modeloListaTarefas.clear();
         if (listaProjetos == null) {
@@ -1252,6 +1294,7 @@ public class TelaPrincipal extends JFrame {
     }
 
 
+    // Monta a área de eventos acadêmicos, com lista e botões de ação.
     private JPanel criarTelaEventos() {
         JPanel painel = new JPanel(new BorderLayout(0, 18));
         painel.setOpaque(false);
@@ -1323,6 +1366,7 @@ public class TelaPrincipal extends JFrame {
         return painel;
     }
 
+    // Abre o formulário de evento e valida os dados antes de cadastrar ou editar.
     private void abrirFormularioEvento(Evento evento) {
         JTextField campoTitulo = new JTextField(evento == null ? "" : evento.getTitulo(), 20);
         JTextField campoDescricao = new JTextField(evento == null ? "" : evento.getDescricao(), 20);
@@ -1417,6 +1461,7 @@ public class TelaPrincipal extends JFrame {
         }
     }
 
+    // Verifica se há um evento selecionado e abre seus dados para edição.
     private void editarEventoSelecionado() {
         Evento selecionado = listaEventos.getSelectedValue();
         if (selecionado == null) {
@@ -1426,6 +1471,7 @@ public class TelaPrincipal extends JFrame {
         abrirFormularioEvento(selecionado);
     }
 
+    // Solicita confirmação e remove o evento escolhido.
     private void removerEventoSelecionado() {
         Evento selecionado = listaEventos.getSelectedValue();
         if (selecionado == null) {
@@ -1442,6 +1488,7 @@ public class TelaPrincipal extends JFrame {
         }
     }
 
+    // Atualiza a lista de eventos exibida na interface.
     private void atualizarListaEventos() {
         modeloListaEventos.clear();
         for (Evento evento : eventos) {
@@ -1449,6 +1496,7 @@ public class TelaPrincipal extends JFrame {
         }
     }
 
+    // Cria um painel simples com título e descrição para uma área do sistema.
     private JPanel criarTelaDeModulo(String titulo, String descricao) {
         JPanel painel = new JPanel(new BorderLayout());
         painel.setOpaque(false);
@@ -1478,6 +1526,7 @@ public class TelaPrincipal extends JFrame {
         return painel;
     }
 
+    // Troca a tela visível e atualiza os dados de páginas que precisam ser renovadas.
     private void mostrarPagina(String chave) {
         gerenciadorDeTelas.show(areaDeConteudo, chave);
         atualizarNavegacao(chave);
@@ -1485,6 +1534,7 @@ public class TelaPrincipal extends JFrame {
         if ("consultas".equals(chave)) realizarConsulta();
     }
 
+    // Atualiza o título do cabeçalho e destaca no menu a página que está aberta.
     private void atualizarNavegacao(String chave) {
         paginaAtual = chave;
         String titulo;
@@ -1515,6 +1565,7 @@ public class TelaPrincipal extends JFrame {
         }
     }
 
+    // Inicia a interface Swing na fila de eventos da biblioteca, aplicando o visual do sistema quando disponível.
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             try {
