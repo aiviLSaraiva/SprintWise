@@ -14,7 +14,8 @@ public class Evento extends Atividade {
     private TipoEvento tipo;
 
     public Evento(String titulo, String descricao, LocalDate data, LocalTime hora, Componente componente) {
-        this(titulo, descricao, data, hora, componente, TipoEvento.OUTROS);
+        this(titulo, descricao, data, hora, componente, TipoEvento.OUTROS); /* quando alguém cria um eento sem informar o tipo
+                                                                            ele é classificado como OUTROS*/
     }
 
     public Evento(String titulo, String descricao, LocalDate data, LocalTime hora,
@@ -23,8 +24,8 @@ public class Evento extends Atividade {
         validarDataHora(data, hora);
         if (tipo == null) throw new IllegalArgumentException("O tipo do evento não pode ser nulo.");
 
-        //prova deve ser tratada de uma forma diferente, precissa do campo conteudo que so a classe prova tem
-        if (tipo == TipoEvento.PROVA && !(this instanceof Prova)) {
+        if (tipo == TipoEvento.PROVA && !(this instanceof Prova)) { /*instanceof verifica se um objeto é uma instancia
+                                                                     de determinada classe ou de uma classe que herda ela*/
             throw new IllegalArgumentException("Para cadastrar uma prova, use a classe Prova.");
         }
         this.data = data;
@@ -62,6 +63,11 @@ public class Evento extends Atividade {
     }
 
     //faz o evento aparecer pelo título quando a tela coloca numa lista ou caixa de selecao
+    @Override /* redefine um método herdado, no caso o toString(), confere se o método escrito
+              realmente corresponde a um método herdado*/
+    public String toString() { return getTitulo(); }
+}
+loca numa lista ou caixa de selecao
     @Override
     public String toString() { return getTitulo(); }
 }
