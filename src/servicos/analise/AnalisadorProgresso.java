@@ -54,7 +54,7 @@ public class AnalisadorProgresso {
         }
 
         int concluidas = tarefasConcluidas(projeto);
-        double percentual = concluidas * 100.0 / total;
+        double percentual = percentualConclusao(projeto);
 
         return String.format("%.0f%% (%d de %d tarefas concluídas)",
             percentual, concluidas, total);
