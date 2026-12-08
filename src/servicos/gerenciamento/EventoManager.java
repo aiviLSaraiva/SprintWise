@@ -55,7 +55,7 @@ public class EventoManager {
                 Comparator.nullsLast(Comparator.naturalOrder()))//ordena pela data
                 .thenComparing(Evento::getHora, Comparator.nullsLast(Comparator.naturalOrder())));/*ordena pela hora quando a data eh igual
                                                                                          num mesmo dia, eventos sem hora ficam por ultimo*/
-        return List.copyOf(resultado);//deole a lista que nao pode ser alterada
+        return List.copyOf(resultado);//devole a lista que nao pode ser alterada
     }
 
     //percore os eventos ja ordenados e os que tem data de hj, percorre em diante
@@ -106,4 +106,3 @@ public class EventoManager {
         }
     }
 }
-
