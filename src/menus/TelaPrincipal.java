@@ -36,6 +36,7 @@ import gerenciamento.EventoManager;
 import gerenciamento.ExtracurricularManager;
 import analise.AnalisadorProgresso;
 import analise.AnalisadorRisco;
+import analise.ResultadoRisco;
 import persistencia.DadosProjeto;
 import persistencia.GerenciadorArquivos;
 
@@ -84,6 +85,8 @@ public class TelaPrincipal extends JFrame {
     private JList<Disciplina> listaDisciplinas;
     private JList<Projeto> listaProjetos;
     private JList<Tarefa> listaTarefas;
+    private JLabel nivelRiscoProjeto;
+    private JLabel motivosRiscoProjeto;
 
     public TelaPrincipal() {
         super("SprintWise | Organizador Acadêmico");
@@ -812,6 +815,17 @@ public class TelaPrincipal extends JFrame {
 
         listaTarefas = new JList<Tarefa>(modeloListaTarefas);
 
+        nivelRiscoProjeto = new JLabel("Selecione um projeto para consultar o risco.");
+        motivosRiscoProjeto = new JLabel(" ");
+        JPanel painelAnaliseRisco = new JPanel(new GridLayout(0, 1, 0, 5));
+        painelAnaliseRisco.add(new JLabel("Análise de risco do projeto"));
+        painelAnaliseRisco.add(nivelRiscoProjeto);
+        painelAnaliseRisco.add(motivosRiscoProjeto);
+
+        JPanel conteudoTarefas = new JPanel(new BorderLayout(0, 8));
+        conteudoTarefas.add(new JScrollPane(listaTarefas), BorderLayout.CENTER);
+        conteudoTarefas.add(painelAnaliseRisco, BorderLayout.SOUTH);
+
         JPanel painelProjetos = new JPanel(new BorderLayout(0, 8));
 
         JLabel rotuloProjetos = new JLabel("Projetos");
@@ -840,7 +854,7 @@ public class TelaPrincipal extends JFrame {
         cabecalhoTarefas.add(rotuloTarefas, BorderLayout.WEST);
         cabecalhoTarefas.add(adicionarTarefa, BorderLayout.EAST);
         painelTarefas.add(cabecalhoTarefas, BorderLayout.NORTH);
-        painelTarefas.add(new JScrollPane(listaTarefas), BorderLayout.CENTER);
+        painelTarefas.add(conteudoTarefas, BorderLayout.CENTER);
 
         JButton editarTarefa = new JButton("Editar");
         JButton excluirTarefa = new JButton("Excluir");
@@ -1075,6 +1089,27 @@ public class TelaPrincipal extends JFrame {
                 modeloListaTarefas.addElement(tarefa);
             }
         }
+        atualizarAnaliseRisco();
+    }
+
+    private void atualizarAnaliseRisco() {
+        if (nivelRiscoProjeto == null || motivosRiscoProjeto == null) {
+            return;
+        }
+
+        Projeto projeto = listaProjetos.getSelectedValue();
+        if (projeto == null) {
+            nivelRiscoProjeto.setText("Selecione um projeto para consultar o risco.");
+            motivosRiscoProjeto.setText(" ");
+            return;
+        }
+
+        AnalisadorRisco analisador = new AnalisadorRisco();
+        ResultadoRisco resultado = analisador.classificar(projeto, LocalDate.now());
+
+        nivelRiscoProjeto.setText("Nível de risco: " + resultado.getNivel().getRotulo());
+        motivosRiscoProjeto.setText("<html>Motivos: "
+                + String.join("<br>", resultado.getMotivos()) + "</html>");
     }
 
     private JPanel criarTelaEventos() {
