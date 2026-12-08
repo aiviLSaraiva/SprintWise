@@ -1,6 +1,7 @@
 package menus;
 
 import java.awt.BorderLayout;
+import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.io.IOException;
 import java.time.LocalDate;
@@ -130,29 +131,29 @@ public class TelaPrincipal extends JFrame {
     private void configurarJanela() {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(1100, 720);
-
-        setLayout(new BorderLayout());
+        setLocationRelativeTo(null);
+        setLayout(new BorderLayout(12, 12));
     }
 
     private void montarNavegacao() {
-        JPanel menuLateral = new JPanel();
-
-        menuLateral.setLayout(new GridLayout(0, 1, 0, 5));
+        JPanel menuLateral = new JPanel(new BorderLayout(0, 12));
+        JPanel identificacao = new JPanel(new GridLayout(0, 1, 0, 5));
+        JPanel botoes = new JPanel(new GridLayout(0, 1, 0, 8));
 
         JLabel marca = new JLabel("SprintWise");
-
-        menuLateral.add(marca);
-
         JLabel subtitulo = new JLabel("ORGANIZADOR ACADÊMICO");
+        identificacao.add(marca);
+        identificacao.add(subtitulo);
 
-        menuLateral.add(subtitulo);
+        adicionarBotaoDeNavegacao(botoes, "inicio", "Visão geral");
+        adicionarBotaoDeNavegacao(botoes, "disciplinas", "Disciplinas");
+        adicionarBotaoDeNavegacao(botoes, "extras", "Atividades extras");
+        adicionarBotaoDeNavegacao(botoes, "projetos", "Projetos e tarefas");
+        adicionarBotaoDeNavegacao(botoes, "eventos", "Eventos");
+        adicionarBotaoDeNavegacao(botoes, "consultas", "Consultas");
 
-        adicionarBotaoDeNavegacao(menuLateral, "inicio", "Visão geral");
-        adicionarBotaoDeNavegacao(menuLateral, "disciplinas", "Disciplinas");
-        adicionarBotaoDeNavegacao(menuLateral, "extras", "Atividades extras");
-        adicionarBotaoDeNavegacao(menuLateral, "projetos", "Projetos e tarefas");
-        adicionarBotaoDeNavegacao(menuLateral, "eventos", "Eventos");
-        adicionarBotaoDeNavegacao(menuLateral, "consultas", "Consultas");
+        menuLateral.add(identificacao, BorderLayout.NORTH);
+        menuLateral.add(botoes, BorderLayout.CENTER);
         add(menuLateral, BorderLayout.WEST);
     }
 
@@ -164,9 +165,9 @@ public class TelaPrincipal extends JFrame {
     }
 
     private void montarAreaPrincipal() {
-        JPanel areaPrincipal = new JPanel(new BorderLayout());
+        JPanel areaPrincipal = new JPanel(new BorderLayout(0, 12));
 
-        JPanel cabecalho = new JPanel(new BorderLayout());
+        JPanel cabecalho = new JPanel(new BorderLayout(8, 0));
 
         cabecalho.add(tituloDaPagina, BorderLayout.WEST);
 
@@ -190,7 +191,7 @@ public class TelaPrincipal extends JFrame {
     }
 
     private JPanel criarTelaInicial() {
-        JPanel painel = new JPanel(new BorderLayout());
+        JPanel painel = new JPanel(new BorderLayout(0, 15));
 
         JPanel introducao = new JPanel();
 
@@ -202,7 +203,7 @@ public class TelaPrincipal extends JFrame {
         introducao.add(saudacao);
         introducao.add(descricao);
 
-        JPanel indicadores = new JPanel(new GridLayout(2, 3, 12, 12));
+        JPanel indicadores = new JPanel(new GridLayout(2, 3, 16, 16));
 
         resumoPendentes = new JLabel("0");
         resumoAtrasadas = new JLabel("0");
@@ -229,7 +230,7 @@ public class TelaPrincipal extends JFrame {
     private JPanel criarCartaoResumo(String titulo, JLabel valor) {
         JPanel cartao = new JPanel();
 
-        cartao.setLayout(new GridLayout(0, 1, 0, 5));
+        cartao.setLayout(new GridLayout(0, 1, 0, 8));
         JLabel nome = new JLabel(titulo);
 
         cartao.add(nome);
@@ -275,11 +276,11 @@ public class TelaPrincipal extends JFrame {
     }
 
     private JPanel criarTelaConsultas() {
-        JPanel painel = new JPanel(new BorderLayout());
+        JPanel painel = new JPanel(new BorderLayout(0, 12));
 
         JPanel topo = new JPanel();
 
-        topo.setLayout(new GridLayout(0, 1, 0, 5));
+        topo.setLayout(new GridLayout(0, 1, 0, 8));
         JLabel titulo = new JLabel("Consultar informações");
 
         JLabel descricao = new JLabel("Pesquise disciplinas, projetos, tarefas e eventos por nome ou filtro.");
@@ -671,11 +672,11 @@ public class TelaPrincipal extends JFrame {
                 JOptionPane.showMessageDialog(this, erro.getMessage(), "Não foi possível excluir", JOptionPane.WARNING_MESSAGE);
             }
         });
-        JPanel acoesExtras = new JPanel(new GridLayout(1, 2, 10, 0));
+        JPanel acoesExtras = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 5));
 
         acoesExtras.add(editar);
         acoesExtras.add(excluir);
-        JPanel acoesTarefas = new JPanel(new GridLayout(1, 3, 10, 0));
+        JPanel acoesTarefas = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 5));
 
         acoesTarefas.add(adicionarTarefa);
         acoesTarefas.add(editarTarefa);
@@ -837,7 +838,7 @@ public class TelaPrincipal extends JFrame {
         JButton excluirProjeto = new JButton("Excluir");
         editarProjeto.addActionListener(evento -> editarProjetoSelecionado());
         excluirProjeto.addActionListener(evento -> removerProjetoSelecionado());
-        JPanel botoesProjeto = new JPanel(new GridLayout(1, 2, 8, 0));
+        JPanel botoesProjeto = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 5));
 
         botoesProjeto.add(editarProjeto);
         botoesProjeto.add(excluirProjeto);
@@ -860,13 +861,13 @@ public class TelaPrincipal extends JFrame {
         JButton excluirTarefa = new JButton("Excluir");
         editarTarefa.addActionListener(evento -> editarTarefaSelecionada());
         excluirTarefa.addActionListener(evento -> removerTarefaSelecionada());
-        JPanel botoesTarefa = new JPanel(new GridLayout(1, 2, 8, 0));
+        JPanel botoesTarefa = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 5));
 
         botoesTarefa.add(editarTarefa);
         botoesTarefa.add(excluirTarefa);
         painelTarefas.add(botoesTarefa, BorderLayout.SOUTH);
 
-        JPanel colunas = new JPanel(new GridLayout(1, 2, 14, 0));
+        JPanel colunas = new JPanel(new GridLayout(1, 2, 18, 0));
 
         colunas.add(painelProjetos);
         colunas.add(painelTarefas);
