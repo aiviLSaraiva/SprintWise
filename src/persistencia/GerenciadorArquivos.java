@@ -8,37 +8,29 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 
 public class GerenciadorArquivos {
-    private static final String PASTA_DADOS = "data";
     private static final String ARQUIVO_DADOS = "data/sprintwise.dat";
 
     public static void salvar(DadosProjeto dados) throws IOException {
-        salvar(dados, new File(ARQUIVO_DADOS));
-    }
-
-    public static void salvar(DadosProjeto dados, File arquivoDados) throws IOException {
-        File pasta = arquivoDados.getParentFile();
-        if (pasta != null && !pasta.exists() && !pasta.mkdirs()) {
+        File pasta = new File("data");
+        if (!pasta.exists() && !pasta.mkdirs()) {
             throw new IOException("Não foi possível criar a pasta de dados.");
         }
 
-        try (FileOutputStream saida = new FileOutputStream(arquivoDados);
-             ObjectOutputStream arquivo = new ObjectOutputStream(saida)) {
-            arquivo.writeObject(dados);
+        try (ObjectOutputStream out = new ObjectOutputStream(
+                new FileOutputStream(ARQUIVO_DADOS))) {
+            out.writeObject(dados);
         }
     }
 
     public static DadosProjeto carregar() throws IOException, ClassNotFoundException {
-        return carregar(new File(ARQUIVO_DADOS));
-    }
-
-    public static DadosProjeto carregar(File arquivoDados) throws IOException, ClassNotFoundException {
-        if (!arquivoDados.exists()) {
+        File arquivo = new File(ARQUIVO_DADOS);
+        if (!arquivo.exists()) {
             return null;
         }
 
-        try (FileInputStream entrada = new FileInputStream(arquivoDados);
-             ObjectInputStream arquivo = new ObjectInputStream(entrada)) {
-            return (DadosProjeto) arquivo.readObject();
+        try (ObjectInputStream in = new ObjectInputStream(
+                new FileInputStream(arquivo))) {
+            return (DadosProjeto) in.readObject();
         }
     }
 }
