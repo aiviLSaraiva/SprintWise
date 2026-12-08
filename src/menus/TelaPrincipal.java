@@ -49,7 +49,6 @@ import gerenciamento.EventoManager;
 import gerenciamento.ExtracurricularManager;
 import analise.AnalisadorProgresso;
 import analise.AnalisadorRisco;
-import analise.NivelRisco;
 import persistencia.DadosProjeto;
 import persistencia.GerenciadorArquivos;
 
@@ -292,52 +291,31 @@ public class TelaPrincipal extends JFrame {
     private void atualizarResumo() {
         if (resumoPendentes == null) return;
         LocalDate hoje = LocalDate.now();
-        LocalDate limite = hoje.plusDays(7);
-        int pendentes = 0, atrasadas = 0, proximas = 0;
-        int concluidas = 0, totalTarefas = 0, eventosProximos = 0;
-        AnalisadorProgresso analisadorProgresso = new AnalisadorProgresso();
+        LocalDate limiteEventos = hoje.plusDays(7);
         AnalisadorRisco analisadorRisco = new AnalisadorRisco();
-        int projetosEmAtencao = 0;
 
-        for (Projeto projeto : projetos) {
-            totalTarefas += analisadorProgresso.totalTarefas(projeto);
-            concluidas += analisadorProgresso.tarefasConcluidas(projeto);
-            for (Tarefa tarefa : projeto.listarTarefas()) {
-                if (!AnalisadorProgresso.tarefaConcluida(tarefa)) {
-                    pendentes++;
-                    if (analisadorRisco.tarefaAtrasada(tarefa, hoje)) {
-                        atrasadas++;
-                    } else if (!tarefa.getPrazoEntrega().isAfter(limite)) {
-                        proximas++;
-                    }
-                }
-            }
-
-            NivelRisco risco = analisadorRisco.classificar(projeto, hoje).getNivel();
-            if (risco == NivelRisco.ALTO || risco == NivelRisco.MEDIO) {
-                projetosEmAtencao++;
+        List<Tarefa> tarefas = gerenciadorTarefas.listarTodas();
+        int totalTarefas = tarefas.size();
+        int concluidas = 0;
+        for (Tarefa tarefa : tarefas) {
+            if (AnalisadorProgresso.tarefaConcluida(tarefa)) {
+                concluidas++;
             }
         }
 
-        for (Tarefa tarefa : gerenciadorTarefas.listarTodas()) {
-            if (tarefa.getProjeto() == null) {
-                totalTarefas++;
-                if (AnalisadorProgresso.tarefaConcluida(tarefa)) {
-                    concluidas++;
-                } else {
-                    pendentes++;
-                    if (analisadorRisco.tarefaAtrasada(tarefa, hoje)) atrasadas++;
-                    else if (!tarefa.getPrazoEntrega().isAfter(limite)) proximas++;
-                }
-            }
-        }
+        int pendentes = totalTarefas - concluidas;
+        int atrasadas = analisadorRisco.tarefasAtrasadas(tarefas, hoje).size();
+        int proximas = analisadorRisco.tarefasProximas(tarefas, hoje).size();
+        int projetosEmAtencao =
+                analisadorRisco.projetosQueDemandamAtencao(projetos, hoje).size();
 
-        for (Evento evento : eventos) {
-            if (evento.getData() != null && !evento.getData().isBefore(hoje)
-                    && !evento.getData().isAfter(limite)) {
+        int eventosProximos = 0;
+        for (Evento evento : gerenciadorEventos.listarProximos(hoje, Integer.MAX_VALUE)) {
+            if (!evento.getData().isAfter(limiteEventos)) {
                 eventosProximos++;
             }
         }
+
         int percentual = totalTarefas == 0 ? 0 : concluidas * 100 / totalTarefas;
         resumoPendentes.setText(String.valueOf(pendentes));
         resumoAtrasadas.setText(String.valueOf(atrasadas));
@@ -346,6 +324,7 @@ public class TelaPrincipal extends JFrame {
         resumoRisco.setText(String.valueOf(projetosEmAtencao));
         resumoConclusao.setText(percentual + "%");
     }
+
 
     private JPanel criarTelaConsultas() {
         JPanel painel = new JPanel(new BorderLayout(0, 16));
@@ -496,7 +475,7 @@ public class TelaPrincipal extends JFrame {
         }
 
         if ("Tudo".equals(tipo) || "Eventos".equals(tipo)) {
-            for (Evento evento : eventos) {
+            for (Evento evento : gerenciadorEventos.listar()) {
                 if (projetoSelecionado == null
                         && (componenteSelecionado == null || evento.getComponente() == componenteSelecionado)
                         && (termo.isEmpty() || evento.getTitulo().toLowerCase().contains(termoMinusculo))) {
@@ -512,6 +491,7 @@ public class TelaPrincipal extends JFrame {
             modeloResultadosConsulta.addElement("Nenhum resultado encontrado.");
         }
     }
+
 
     private JPanel criarCartao(String titulo, String descricao) {
         JPanel cartao = new JPanel();
@@ -1444,10 +1424,11 @@ public class TelaPrincipal extends JFrame {
 
     private void atualizarListaEventos() {
         modeloListaEventos.clear();
-        for (Evento evento : eventos) {
+        for (Evento evento : gerenciadorEventos.listar()) {
             modeloListaEventos.addElement(evento);
         }
     }
+
 
     private JPanel criarTelaDeModulo(String titulo, String descricao) {
         JPanel painel = new JPanel(new BorderLayout());
