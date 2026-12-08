@@ -1,23 +1,14 @@
 package menus;
 
 import java.awt.BorderLayout;
-import java.awt.CardLayout;
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.Font;
 import java.awt.GridLayout;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -28,11 +19,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
-import javax.swing.ListSelectionModel;
-import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
-import javax.swing.border.EmptyBorder;
 
 import modelo.Disciplina;
 import modelo.Componente;
@@ -56,17 +43,15 @@ import persistencia.GerenciadorArquivos;
  * Janela principal do SprintWise e ponto de entrada da interface Swing.
  */
 public class TelaPrincipal extends JFrame {
-    private static final Color AZUL_ESCURO = new Color(23, 37, 84);
-    private static final Color AZUL_ATIVO = new Color(43, 78, 160);
-    private static final Color FUNDO = new Color(245, 247, 251);
-    private static final Color TEXTO = new Color(31, 41, 55);
-    private static final Color TEXTO_SECUNDARIO = new Color(107, 114, 128);
-    private static final Color BRANCO = Color.WHITE;
 
-    private final CardLayout gerenciadorDeTelas = new CardLayout();
-    private final JPanel areaDeConteudo = new JPanel(gerenciadorDeTelas);
+    private final JPanel areaDeConteudo = new JPanel(new BorderLayout());
+    private JPanel telaInicio;
+    private JPanel telaDisciplinas;
+    private JPanel telaExtras;
+    private JPanel telaProjetos;
+    private JPanel telaEventos;
+    private JPanel telaConsultas;
     private final JLabel tituloDaPagina = new JLabel("Visão geral");
-    private final Map<String, JButton> botoesDeNavegacao = new LinkedHashMap<String, JButton>();
     private final List<Disciplina> disciplinas = new ArrayList<Disciplina>();
     private final List<Extracurricular> extracurriculares = new ArrayList<Extracurricular>();
     private final List<Componente> componentes = new ArrayList<Componente>();
@@ -99,7 +84,6 @@ public class TelaPrincipal extends JFrame {
     private JList<Disciplina> listaDisciplinas;
     private JList<Projeto> listaProjetos;
     private JList<Tarefa> listaTarefas;
-    private String paginaAtual = "inicio";
 
     public TelaPrincipal() {
         super("SprintWise | Organizador Acadêmico");
@@ -110,7 +94,6 @@ public class TelaPrincipal extends JFrame {
         registrarTelas();
         atualizarNavegacao("inicio");
     }
-
 
     private void carregarDados() {
         try {
@@ -144,29 +127,21 @@ public class TelaPrincipal extends JFrame {
     private void configurarJanela() {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(1100, 720);
-        setMinimumSize(new Dimension(900, 600));
-        setLocationRelativeTo(null);
+
         setLayout(new BorderLayout());
     }
 
     private void montarNavegacao() {
         JPanel menuLateral = new JPanel();
-        menuLateral.setBackground(AZUL_ESCURO);
-        menuLateral.setPreferredSize(new Dimension(238, 0));
-        menuLateral.setBorder(new EmptyBorder(28, 18, 24, 18));
-        menuLateral.setLayout(new BoxLayout(menuLateral, BoxLayout.Y_AXIS));
+
+        menuLateral.setLayout(new GridLayout(0, 1, 0, 5));
 
         JLabel marca = new JLabel("SprintWise");
-        marca.setForeground(BRANCO);
-        marca.setFont(new Font("SansSerif", Font.BOLD, 25));
-        marca.setAlignmentX(LEFT_ALIGNMENT);
+
         menuLateral.add(marca);
 
         JLabel subtitulo = new JLabel("ORGANIZADOR ACADÊMICO");
-        subtitulo.setForeground(new Color(190, 205, 235));
-        subtitulo.setFont(new Font("SansSerif", Font.PLAIN, 10));
-        subtitulo.setBorder(new EmptyBorder(5, 1, 34, 0));
-        subtitulo.setAlignmentX(LEFT_ALIGNMENT);
+
         menuLateral.add(subtitulo);
 
         adicionarBotaoDeNavegacao(menuLateral, "inicio", "Visão geral");
@@ -180,73 +155,52 @@ public class TelaPrincipal extends JFrame {
 
     private void adicionarBotaoDeNavegacao(JPanel menu, final String chave, String texto) {
         JButton botao = new JButton(texto);
-        botao.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        botao.setHorizontalAlignment(SwingConstants.LEFT);
-        botao.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
-        botao.setPreferredSize(new Dimension(195, 44));
-        botao.setBorder(new EmptyBorder(0, 14, 0, 10));
-        botao.setFocusPainted(false);
-        botao.setOpaque(true);
-        botao.setAlignmentX(LEFT_ALIGNMENT);
+
         botao.addActionListener(evento -> mostrarPagina(chave));
-        botoesDeNavegacao.put(chave, botao);
         menu.add(botao);
-        menu.add(Box.createVerticalStrut(7));
     }
 
     private void montarAreaPrincipal() {
         JPanel areaPrincipal = new JPanel(new BorderLayout());
-        areaPrincipal.setBackground(FUNDO);
 
         JPanel cabecalho = new JPanel(new BorderLayout());
-        cabecalho.setBackground(BRANCO);
-        cabecalho.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(229, 233, 240)),
-                new EmptyBorder(22, 30, 22, 30)));
 
-        tituloDaPagina.setFont(new Font("SansSerif", Font.BOLD, 21));
-        tituloDaPagina.setForeground(TEXTO);
         cabecalho.add(tituloDaPagina, BorderLayout.WEST);
 
         JLabel identificacao = new JLabel("SPRINTWISE");
-        identificacao.setFont(new Font("SansSerif", Font.BOLD, 10));
-        identificacao.setForeground(TEXTO_SECUNDARIO);
+
         cabecalho.add(identificacao, BorderLayout.EAST);
 
-        areaDeConteudo.setBackground(FUNDO);
-        areaDeConteudo.setBorder(new EmptyBorder(28, 30, 30, 30));
         areaPrincipal.add(cabecalho, BorderLayout.NORTH);
         areaPrincipal.add(areaDeConteudo, BorderLayout.CENTER);
         add(areaPrincipal, BorderLayout.CENTER);
     }
 
     private void registrarTelas() {
-        areaDeConteudo.add(criarTelaInicial(), "inicio");
-        areaDeConteudo.add(criarTelaDisciplinas(), "disciplinas");
-        areaDeConteudo.add(criarTelaExtracurriculares(), "extras");
-        areaDeConteudo.add(criarTelaProjetosTarefas(), "projetos");
-        areaDeConteudo.add(criarTelaEventos(), "eventos");
-        areaDeConteudo.add(criarTelaConsultas(), "consultas");
+        telaInicio = criarTelaInicial();
+        telaDisciplinas = criarTelaDisciplinas();
+        telaExtras = criarTelaExtracurriculares();
+        telaProjetos = criarTelaProjetosTarefas();
+        telaEventos = criarTelaEventos();
+        telaConsultas = criarTelaConsultas();
+        mostrarPagina("inicio");
     }
 
     private JPanel criarTelaInicial() {
-        JPanel painel = new JPanel(new BorderLayout(0, 20));
-        painel.setOpaque(false);
+        JPanel painel = new JPanel(new BorderLayout());
+
         JPanel introducao = new JPanel();
-        introducao.setOpaque(false);
-        introducao.setLayout(new BoxLayout(introducao, BoxLayout.Y_AXIS));
+
+        introducao.setLayout(new GridLayout(0, 1, 0, 5));
         JLabel saudacao = new JLabel("Bem-vinda ao SprintWise!");
-        saudacao.setFont(new Font("SansSerif", Font.BOLD, 25));
-        saudacao.setForeground(TEXTO);
+
         JLabel descricao = new JLabel("Acompanhe suas atividades e os próximos prazos.");
-        descricao.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        descricao.setForeground(TEXTO_SECUNDARIO);
-        descricao.setBorder(new EmptyBorder(8, 0, 0, 0));
+
         introducao.add(saudacao);
         introducao.add(descricao);
 
         JPanel indicadores = new JPanel(new GridLayout(2, 3, 12, 12));
-        indicadores.setOpaque(false);
+
         resumoPendentes = new JLabel("0");
         resumoAtrasadas = new JLabel("0");
         resumoProximas = new JLabel("0");
@@ -261,8 +215,7 @@ public class TelaPrincipal extends JFrame {
         indicadores.add(criarCartaoResumo("Tarefas concluídas", resumoConclusao));
 
         JLabel observacao = new JLabel("Os indicadores são atualizados com base nos dados cadastrados.");
-        observacao.setForeground(TEXTO_SECUNDARIO);
-        observacao.setFont(new Font("SansSerif", Font.PLAIN, 12));
+
         painel.add(introducao, BorderLayout.NORTH);
         painel.add(indicadores, BorderLayout.CENTER);
         painel.add(observacao, BorderLayout.SOUTH);
@@ -272,17 +225,10 @@ public class TelaPrincipal extends JFrame {
 
     private JPanel criarCartaoResumo(String titulo, JLabel valor) {
         JPanel cartao = new JPanel();
-        cartao.setBackground(BRANCO);
-        cartao.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(229, 233, 240)),
-                new EmptyBorder(14, 16, 14, 16)));
-        cartao.setLayout(new BoxLayout(cartao, BoxLayout.Y_AXIS));
+
+        cartao.setLayout(new GridLayout(0, 1, 0, 5));
         JLabel nome = new JLabel(titulo);
-        nome.setFont(new Font("SansSerif", Font.PLAIN, 12));
-        nome.setForeground(TEXTO_SECUNDARIO);
-        valor.setFont(new Font("SansSerif", Font.BOLD, 25));
-        valor.setForeground(TEXTO);
-        valor.setBorder(new EmptyBorder(10, 0, 0, 0));
+
         cartao.add(nome);
         cartao.add(valor);
         return cartao;
@@ -325,33 +271,29 @@ public class TelaPrincipal extends JFrame {
         resumoConclusao.setText(percentual + "%");
     }
 
-
     private JPanel criarTelaConsultas() {
-        JPanel painel = new JPanel(new BorderLayout(0, 16));
-        painel.setOpaque(false);
+        JPanel painel = new JPanel(new BorderLayout());
+
         JPanel topo = new JPanel();
-        topo.setOpaque(false);
-        topo.setLayout(new BoxLayout(topo, BoxLayout.Y_AXIS));
+
+        topo.setLayout(new GridLayout(0, 1, 0, 5));
         JLabel titulo = new JLabel("Consultar informações");
-        titulo.setFont(new Font("SansSerif", Font.BOLD, 22));
-        titulo.setForeground(TEXTO);
+
         JLabel descricao = new JLabel("Pesquise disciplinas, projetos, tarefas e eventos por nome ou filtro.");
-        descricao.setFont(new Font("SansSerif", Font.PLAIN, 13));
-        descricao.setForeground(TEXTO_SECUNDARIO);
-        descricao.setBorder(new EmptyBorder(6, 0, 12, 0));
+
         topo.add(titulo);
         topo.add(descricao);
 
         JPanel controles = new JPanel(new GridLayout(1, 4, 8, 0));
-        controles.setOpaque(false);
+
         filtroConsulta = new JComboBox<String>(
                 new String[] {"Tudo", "Disciplinas", "Projetos", "Tarefas", "Eventos",
                         "Tarefas por status", "Tarefas por prioridade", "Tarefas por prazo"});
         filtroComponenteConsulta = new JComboBox<Object>();
-        filtroComponenteConsulta.setToolTipText("Filtrar por disciplina, atividade ou projeto");
+
         atualizarComponentesConsulta();
         campoConsulta = new JTextField();
-        campoConsulta.setToolTipText("Digite um nome, status, prioridade ou prazo");
+
         JButton pesquisar = new JButton("Pesquisar");
         pesquisar.addActionListener(acao -> realizarConsulta());
         campoConsulta.addActionListener(acao -> realizarConsulta());
@@ -362,11 +304,9 @@ public class TelaPrincipal extends JFrame {
         topo.add(controles);
 
         JList<String> resultados = new JList<String>(modeloResultadosConsulta);
-        resultados.setFont(new Font("SansSerif", Font.PLAIN, 13));
-        resultados.setFixedCellHeight(42);
+
         JScrollPane rolagem = new JScrollPane(resultados);
-        rolagem.setBorder(BorderFactory.createLineBorder(new Color(229, 233, 240)));
-        rolagem.getViewport().setBackground(BRANCO);
+
         painel.add(topo, BorderLayout.NORTH);
         painel.add(rolagem, BorderLayout.CENTER);
         realizarConsulta();
@@ -492,88 +432,47 @@ public class TelaPrincipal extends JFrame {
         }
     }
 
-
     private JPanel criarCartao(String titulo, String descricao) {
         JPanel cartao = new JPanel();
-        cartao.setBackground(BRANCO);
-        cartao.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(229, 233, 240)),
-                new EmptyBorder(20, 18, 20, 18)));
-        cartao.setLayout(new BoxLayout(cartao, BoxLayout.Y_AXIS));
+
+        cartao.setLayout(new GridLayout(0, 1, 0, 5));
 
         JLabel tituloLabel = new JLabel(titulo);
-        tituloLabel.setFont(new Font("SansSerif", Font.BOLD, 15));
-        tituloLabel.setForeground(TEXTO);
-        tituloLabel.setAlignmentX(LEFT_ALIGNMENT);
 
         JLabel descricaoLabel = new JLabel("<html><div style='width:170px'>"
                 + descricao + "</div></html>");
-        descricaoLabel.setFont(new Font("SansSerif", Font.PLAIN, 12));
-        descricaoLabel.setForeground(TEXTO_SECUNDARIO);
-        descricaoLabel.setBorder(new EmptyBorder(10, 0, 0, 0));
-        descricaoLabel.setAlignmentX(LEFT_ALIGNMENT);
+
         cartao.add(tituloLabel);
         cartao.add(descricaoLabel);
         return cartao;
     }
 
     private JPanel criarTelaDisciplinas() {
-        JPanel painel = new JPanel(new BorderLayout(0, 18));
-        painel.setOpaque(false);
+        JPanel painel = new JPanel(new BorderLayout());
 
         JPanel topo = new JPanel(new BorderLayout());
-        topo.setOpaque(false);
 
         JPanel textos = new JPanel();
-        textos.setOpaque(false);
-        textos.setLayout(new BoxLayout(textos, BoxLayout.Y_AXIS));
+
+        textos.setLayout(new GridLayout(0, 1, 0, 5));
 
         JLabel titulo = new JLabel("Suas disciplinas");
-        titulo.setFont(new Font("SansSerif", Font.BOLD, 22));
-        titulo.setForeground(TEXTO);
 
         JLabel descricao = new JLabel("Cadastre as matérias da sua grade acadêmica.");
-        descricao.setFont(new Font("SansSerif", Font.PLAIN, 13));
-        descricao.setForeground(TEXTO_SECUNDARIO);
-        descricao.setBorder(new EmptyBorder(6, 0, 0, 0));
+
         textos.add(titulo);
         textos.add(descricao);
 
         JButton adicionar = new JButton("Adicionar disciplina");
-        adicionar.setBackground(AZUL_ATIVO);
-        adicionar.setForeground(BRANCO);
-        adicionar.setFocusPainted(false);
+
         adicionar.addActionListener(evento -> abrirFormularioDisciplina(null));
 
         topo.add(textos, BorderLayout.WEST);
         topo.add(adicionar, BorderLayout.EAST);
 
         listaDisciplinas = new JList<Disciplina>(modeloListaDisciplinas);
-        listaDisciplinas.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        listaDisciplinas.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        listaDisciplinas.setFixedCellHeight(54);
-        listaDisciplinas.setCellRenderer((lista, disciplina, indice, selecionado, foco) -> {
-            JPanel item = new JPanel(new BorderLayout());
-            item.setBackground(selecionado ? new Color(225, 234, 250) : BRANCO);
-            item.setBorder(new EmptyBorder(8, 14, 8, 14));
-
-            JLabel nome = new JLabel(disciplina.getNome());
-            nome.setFont(new Font("SansSerif", Font.BOLD, 14));
-            nome.setForeground(TEXTO);
-
-            JLabel detalhes = new JLabel("Código: " + disciplina.getCodigo()
-                    + "   |   Professor(a): " + disciplina.getProfessor());
-            detalhes.setFont(new Font("SansSerif", Font.PLAIN, 12));
-            detalhes.setForeground(TEXTO_SECUNDARIO);
-
-            item.add(nome, BorderLayout.NORTH);
-            item.add(detalhes, BorderLayout.SOUTH);
-            return item;
-        });
 
         JScrollPane rolagem = new JScrollPane(listaDisciplinas);
-        rolagem.setBorder(BorderFactory.createLineBorder(new Color(229, 233, 240)));
-        rolagem.getViewport().setBackground(BRANCO);
 
         JButton editar = new JButton("Editar");
         JButton remover = new JButton("Excluir");
@@ -581,9 +480,9 @@ public class TelaPrincipal extends JFrame {
         remover.addActionListener(evento -> removerDisciplinaSelecionada());
 
         JPanel acoes = new JPanel(new BorderLayout());
-        acoes.setOpaque(false);
+
         JPanel botoes = new JPanel(new GridLayout(1, 2, 10, 0));
-        botoes.setOpaque(false);
+
         botoes.add(editar);
         botoes.add(remover);
         acoes.add(botoes, BorderLayout.EAST);
@@ -684,7 +583,6 @@ public class TelaPrincipal extends JFrame {
         }
     }
 
-
     private String nomeComponente(Componente componente) {
         return componente == null ? "Sem componente" : componente.getNome();
     }
@@ -694,34 +592,32 @@ public class TelaPrincipal extends JFrame {
     }
 
     private JPanel criarTelaExtracurriculares() {
-        JPanel painel = new JPanel(new BorderLayout(0, 18));
-        painel.setOpaque(false);
+        JPanel painel = new JPanel(new BorderLayout());
+
         JLabel titulo = new JLabel("Atividades extracurriculares");
-        titulo.setFont(new Font("SansSerif", Font.BOLD, 22));
-        titulo.setForeground(TEXTO);
+
         JButton adicionar = new JButton("Adicionar atividade");
         adicionar.addActionListener(acao -> abrirFormularioExtracurricular(null));
         JPanel topo = new JPanel(new BorderLayout());
-        topo.setOpaque(false);
+
         topo.add(titulo, BorderLayout.WEST);
         topo.add(adicionar, BorderLayout.EAST);
 
         listaExtracurriculares = new JList<Extracurricular>(modeloListaExtracurriculares);
-        listaExtracurriculares.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        listaExtracurriculares.setFixedCellHeight(48);
+
         JScrollPane rolagemExtras = new JScrollPane(listaExtracurriculares);
         listaExtracurriculares.addListSelectionListener(acao -> atualizarListaTarefasExtras());
         listaTarefasExtras = new JList<Tarefa>(modeloListaTarefasExtras);
-        listaTarefasExtras.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+
         JScrollPane rolagemTarefas = new JScrollPane(listaTarefasExtras);
         JPanel listas = new JPanel(new GridLayout(2, 1, 0, 10));
-        listas.setOpaque(false);
+
         JPanel blocoExtras = new JPanel(new BorderLayout(0, 5));
-        blocoExtras.setOpaque(false);
+
         blocoExtras.add(new JLabel("Componentes extracurriculares"), BorderLayout.NORTH);
         blocoExtras.add(rolagemExtras, BorderLayout.CENTER);
         JPanel blocoTarefas = new JPanel(new BorderLayout(0, 5));
-        blocoTarefas.setOpaque(false);
+
         blocoTarefas.add(new JLabel("Tarefas independentes do componente selecionado"), BorderLayout.NORTH);
         blocoTarefas.add(rolagemTarefas, BorderLayout.CENTER);
         listas.add(blocoExtras);
@@ -773,16 +669,16 @@ public class TelaPrincipal extends JFrame {
             }
         });
         JPanel acoesExtras = new JPanel(new GridLayout(1, 2, 10, 0));
-        acoesExtras.setOpaque(false);
+
         acoesExtras.add(editar);
         acoesExtras.add(excluir);
         JPanel acoesTarefas = new JPanel(new GridLayout(1, 3, 10, 0));
-        acoesTarefas.setOpaque(false);
+
         acoesTarefas.add(adicionarTarefa);
         acoesTarefas.add(editarTarefa);
         acoesTarefas.add(excluirTarefa);
         JPanel acoes = new JPanel(new GridLayout(2, 1, 0, 6));
-        acoes.setOpaque(false);
+
         acoes.add(acoesExtras);
         acoes.add(acoesTarefas);
         painel.add(topo, BorderLayout.NORTH);
@@ -885,55 +781,29 @@ public class TelaPrincipal extends JFrame {
     }
 
     private JPanel criarTelaProjetosTarefas() {
-        JPanel painel = new JPanel(new BorderLayout(0, 16));
-        painel.setOpaque(false);
+        JPanel painel = new JPanel(new BorderLayout());
 
         JPanel topo = new JPanel(new BorderLayout());
-        topo.setOpaque(false);
+
         JPanel textos = new JPanel();
-        textos.setOpaque(false);
-        textos.setLayout(new BoxLayout(textos, BoxLayout.Y_AXIS));
+
+        textos.setLayout(new GridLayout(0, 1, 0, 5));
 
         JLabel titulo = new JLabel("Projetos e tarefas");
-        titulo.setFont(new Font("SansSerif", Font.BOLD, 22));
-        titulo.setForeground(TEXTO);
+
         JLabel descricao = new JLabel("Organize os projetos, suas tarefas e os prazos.");
-        descricao.setFont(new Font("SansSerif", Font.PLAIN, 13));
-        descricao.setForeground(TEXTO_SECUNDARIO);
-        descricao.setBorder(new EmptyBorder(6, 0, 0, 0));
+
         textos.add(titulo);
         textos.add(descricao);
 
         JButton adicionarProjeto = new JButton("Adicionar projeto");
-        adicionarProjeto.setBackground(AZUL_ATIVO);
-        adicionarProjeto.setForeground(BRANCO);
-        adicionarProjeto.setFocusPainted(false);
+
         adicionarProjeto.addActionListener(evento -> abrirFormularioProjeto(null));
         topo.add(textos, BorderLayout.WEST);
         topo.add(adicionarProjeto, BorderLayout.EAST);
 
         listaProjetos = new JList<Projeto>(modeloListaProjetos);
-        listaProjetos.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        listaProjetos.setFont(new Font("SansSerif", Font.PLAIN, 13));
-        listaProjetos.setCellRenderer((lista, projeto, indice, selecionado, foco) -> {
-            JPanel item = new JPanel(new BorderLayout());
-            item.setBackground(selecionado ? new Color(225, 234, 250) : BRANCO);
-            item.setBorder(new EmptyBorder(8, 12, 8, 12));
-            JLabel nome = new JLabel(projeto.getTitulo());
-            nome.setFont(new Font("SansSerif", Font.BOLD, 13));
-            nome.setForeground(TEXTO);
-            int totalTarefas = projeto.listarTarefas().size();
-            int concluidas = new AnalisadorProgresso().tarefasConcluidas(projeto);
-            int percentual = (int) new AnalisadorProgresso().percentualConclusao(projeto);
-            JLabel detalhes = new JLabel("Prazo: " + projeto.getPrazoFinal()
-                    + " | Progresso: " + percentual + "% (" + concluidas + "/" + totalTarefas + ")"
-                    + " | " + nomeComponente(projeto.getComponente()));
-            detalhes.setFont(new Font("SansSerif", Font.PLAIN, 11));
-            detalhes.setForeground(TEXTO_SECUNDARIO);
-            item.add(nome, BorderLayout.NORTH);
-            item.add(detalhes, BorderLayout.SOUTH);
-            return item;
-        });
+
         listaProjetos.addListSelectionListener(evento -> {
             if (!evento.getValueIsAdjusting()) {
                 atualizarListaTarefas();
@@ -941,32 +811,11 @@ public class TelaPrincipal extends JFrame {
         });
 
         listaTarefas = new JList<Tarefa>(modeloListaTarefas);
-        listaTarefas.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        listaTarefas.setFont(new Font("SansSerif", Font.PLAIN, 13));
-        listaTarefas.setCellRenderer((lista, tarefa, indice, selecionado, foco) -> {
-            JPanel item = new JPanel(new BorderLayout());
-            item.setBackground(selecionado ? new Color(225, 234, 250) : BRANCO);
-            item.setBorder(new EmptyBorder(7, 12, 7, 12));
-            JLabel nome = new JLabel(tarefa.getTitulo());
-            nome.setFont(new Font("SansSerif", Font.BOLD, 12));
-            nome.setForeground(TEXTO);
-            JLabel detalhes = new JLabel("Prazo: " + tarefa.getPrazoEntrega()
-                    + " | Prioridade: " + tarefa.getPrioridade()
-                    + " | Status: " + tarefa.getStatus());
-            detalhes.setFont(new Font("SansSerif", Font.PLAIN, 11));
-            detalhes.setForeground(TEXTO_SECUNDARIO);
-            item.add(nome, BorderLayout.NORTH);
-            item.add(detalhes, BorderLayout.SOUTH);
-            return item;
-        });
 
         JPanel painelProjetos = new JPanel(new BorderLayout(0, 8));
-        painelProjetos.setBackground(BRANCO);
-        painelProjetos.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(229, 233, 240)),
-                new EmptyBorder(12, 12, 12, 12)));
+
         JLabel rotuloProjetos = new JLabel("Projetos");
-        rotuloProjetos.setFont(new Font("SansSerif", Font.BOLD, 15));
+
         painelProjetos.add(rotuloProjetos, BorderLayout.NORTH);
         painelProjetos.add(new JScrollPane(listaProjetos), BorderLayout.CENTER);
 
@@ -975,20 +824,17 @@ public class TelaPrincipal extends JFrame {
         editarProjeto.addActionListener(evento -> editarProjetoSelecionado());
         excluirProjeto.addActionListener(evento -> removerProjetoSelecionado());
         JPanel botoesProjeto = new JPanel(new GridLayout(1, 2, 8, 0));
-        botoesProjeto.setOpaque(false);
+
         botoesProjeto.add(editarProjeto);
         botoesProjeto.add(excluirProjeto);
         painelProjetos.add(botoesProjeto, BorderLayout.SOUTH);
 
         JPanel painelTarefas = new JPanel(new BorderLayout(0, 8));
-        painelTarefas.setBackground(BRANCO);
-        painelTarefas.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(229, 233, 240)),
-                new EmptyBorder(12, 12, 12, 12)));
+
         JPanel cabecalhoTarefas = new JPanel(new BorderLayout());
-        cabecalhoTarefas.setOpaque(false);
+
         JLabel rotuloTarefas = new JLabel("Tarefas do projeto selecionado");
-        rotuloTarefas.setFont(new Font("SansSerif", Font.BOLD, 15));
+
         JButton adicionarTarefa = new JButton("Adicionar tarefa");
         adicionarTarefa.addActionListener(evento -> abrirFormularioTarefa(null));
         cabecalhoTarefas.add(rotuloTarefas, BorderLayout.WEST);
@@ -1001,13 +847,13 @@ public class TelaPrincipal extends JFrame {
         editarTarefa.addActionListener(evento -> editarTarefaSelecionada());
         excluirTarefa.addActionListener(evento -> removerTarefaSelecionada());
         JPanel botoesTarefa = new JPanel(new GridLayout(1, 2, 8, 0));
-        botoesTarefa.setOpaque(false);
+
         botoesTarefa.add(editarTarefa);
         botoesTarefa.add(excluirTarefa);
         painelTarefas.add(botoesTarefa, BorderLayout.SOUTH);
 
         JPanel colunas = new JPanel(new GridLayout(1, 2, 14, 0));
-        colunas.setOpaque(false);
+
         colunas.add(painelProjetos);
         colunas.add(painelTarefas);
 
@@ -1231,70 +1077,42 @@ public class TelaPrincipal extends JFrame {
         }
     }
 
-
     private JPanel criarTelaEventos() {
-        JPanel painel = new JPanel(new BorderLayout(0, 18));
-        painel.setOpaque(false);
+        JPanel painel = new JPanel(new BorderLayout());
+
         JPanel topo = new JPanel(new BorderLayout());
-        topo.setOpaque(false);
+
         JPanel textos = new JPanel();
-        textos.setOpaque(false);
-        textos.setLayout(new BoxLayout(textos, BoxLayout.Y_AXIS));
+
+        textos.setLayout(new GridLayout(0, 1, 0, 5));
 
         JLabel titulo = new JLabel("Eventos acadêmicos");
-        titulo.setFont(new Font("SansSerif", Font.BOLD, 22));
-        titulo.setForeground(TEXTO);
+
         JLabel descricao = new JLabel("Registre provas e outros compromissos da faculdade.");
-        descricao.setFont(new Font("SansSerif", Font.PLAIN, 13));
-        descricao.setForeground(TEXTO_SECUNDARIO);
-        descricao.setBorder(new EmptyBorder(6, 0, 0, 0));
+
         textos.add(titulo);
         textos.add(descricao);
 
         JButton adicionar = new JButton("Adicionar evento");
-        adicionar.setBackground(AZUL_ATIVO);
-        adicionar.setForeground(BRANCO);
-        adicionar.setFocusPainted(false);
+
         adicionar.addActionListener(acao -> abrirFormularioEvento(null));
         topo.add(textos, BorderLayout.WEST);
         topo.add(adicionar, BorderLayout.EAST);
 
         listaEventos = new JList<Evento>(modeloListaEventos);
-        listaEventos.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        listaEventos.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        listaEventos.setFixedCellHeight(62);
-        listaEventos.setCellRenderer((lista, evento, indice, selecionado, foco) -> {
-            JPanel item = new JPanel(new BorderLayout());
-            item.setBackground(selecionado ? new Color(225, 234, 250) : BRANCO);
-            item.setBorder(new EmptyBorder(8, 14, 8, 14));
-            JLabel nome = new JLabel(evento.getTitulo());
-            nome.setFont(new Font("SansSerif", Font.BOLD, 14));
-            nome.setForeground(TEXTO);
-            String horario = evento.getHora() == null ? "Sem horário" : evento.getHora().toString();
-            String disciplina = nomeComponente(evento.getComponente());
-            String data = evento.getData() == null ? "Sem data" : evento.getData().toString();
-            JLabel detalhes = new JLabel(evento.getTipo() + " | Data: " + data
-                    + " | Horário: " + horario + " | " + disciplina);
-            detalhes.setFont(new Font("SansSerif", Font.PLAIN, 12));
-            detalhes.setForeground(TEXTO_SECUNDARIO);
-            item.add(nome, BorderLayout.NORTH);
-            item.add(detalhes, BorderLayout.SOUTH);
-            return item;
-        });
 
         JScrollPane rolagem = new JScrollPane(listaEventos);
-        rolagem.setBorder(BorderFactory.createLineBorder(new Color(229, 233, 240)));
-        rolagem.getViewport().setBackground(BRANCO);
+
         JButton editar = new JButton("Editar");
         JButton excluir = new JButton("Excluir");
         editar.addActionListener(acao -> editarEventoSelecionado());
         excluir.addActionListener(acao -> removerEventoSelecionado());
         JPanel botoes = new JPanel(new GridLayout(1, 2, 10, 0));
-        botoes.setOpaque(false);
+
         botoes.add(editar);
         botoes.add(excluir);
         JPanel acoes = new JPanel(new BorderLayout());
-        acoes.setOpaque(false);
+
         acoes.add(botoes, BorderLayout.EAST);
         painel.add(topo, BorderLayout.NORTH);
         painel.add(rolagem, BorderLayout.CENTER);
@@ -1429,29 +1247,17 @@ public class TelaPrincipal extends JFrame {
         }
     }
 
-
     private JPanel criarTelaDeModulo(String titulo, String descricao) {
         JPanel painel = new JPanel(new BorderLayout());
-        painel.setOpaque(false);
 
         JPanel cartao = new JPanel();
-        cartao.setBackground(BRANCO);
-        cartao.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(229, 233, 240)),
-                new EmptyBorder(28, 28, 28, 28)));
-        cartao.setLayout(new BoxLayout(cartao, BoxLayout.Y_AXIS));
+
+        cartao.setLayout(new GridLayout(0, 1, 0, 5));
 
         JLabel tituloLabel = new JLabel(titulo);
-        tituloLabel.setFont(new Font("SansSerif", Font.BOLD, 20));
-        tituloLabel.setForeground(TEXTO);
-        tituloLabel.setAlignmentX(LEFT_ALIGNMENT);
 
         JLabel descricaoLabel = new JLabel("<html><div style='width:500px'>"
                 + descricao + "</div></html>");
-        descricaoLabel.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        descricaoLabel.setForeground(TEXTO_SECUNDARIO);
-        descricaoLabel.setBorder(new EmptyBorder(12, 0, 0, 0));
-        descricaoLabel.setAlignmentX(LEFT_ALIGNMENT);
 
         cartao.add(tituloLabel);
         cartao.add(descricaoLabel);
@@ -1460,14 +1266,28 @@ public class TelaPrincipal extends JFrame {
     }
 
     private void mostrarPagina(String chave) {
-        gerenciadorDeTelas.show(areaDeConteudo, chave);
+        areaDeConteudo.removeAll();
+        if ("inicio".equals(chave)) {
+            areaDeConteudo.add(telaInicio, BorderLayout.CENTER);
+        } else if ("disciplinas".equals(chave)) {
+            areaDeConteudo.add(telaDisciplinas, BorderLayout.CENTER);
+        } else if ("extras".equals(chave)) {
+            areaDeConteudo.add(telaExtras, BorderLayout.CENTER);
+        } else if ("projetos".equals(chave)) {
+            areaDeConteudo.add(telaProjetos, BorderLayout.CENTER);
+        } else if ("eventos".equals(chave)) {
+            areaDeConteudo.add(telaEventos, BorderLayout.CENTER);
+        } else if ("consultas".equals(chave)) {
+            areaDeConteudo.add(telaConsultas, BorderLayout.CENTER);
+        }
+        areaDeConteudo.revalidate();
+        areaDeConteudo.repaint();
         atualizarNavegacao(chave);
         if ("inicio".equals(chave)) atualizarResumo();
         if ("consultas".equals(chave)) realizarConsulta();
     }
 
     private void atualizarNavegacao(String chave) {
-        paginaAtual = chave;
         String titulo;
         if ("inicio".equals(chave)) {
             titulo = "Visão geral";
@@ -1486,24 +1306,9 @@ public class TelaPrincipal extends JFrame {
         }
         tituloDaPagina.setText(titulo);
 
-        for (Map.Entry<String, JButton> entrada : botoesDeNavegacao.entrySet()) {
-            boolean selecionado = entrada.getKey().equals(paginaAtual);
-            JButton botao = entrada.getValue();
-            botao.setBackground(selecionado ? AZUL_ATIVO : AZUL_ESCURO);
-            botao.setForeground(BRANCO);
-            botao.setFont(new Font("SansSerif",
-                    selecionado ? Font.BOLD : Font.PLAIN, 14));
-        }
     }
 
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            try {
-                UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-            } catch (Exception ignorada) {
-                // Mantém o visual padrão do Swing se o tema do sistema não estiver disponível.
-            }
-            new TelaPrincipal().setVisible(true);
-        });
+        SwingUtilities.invokeLater(() -> new TelaPrincipal().setVisible(true));
     }
 }
