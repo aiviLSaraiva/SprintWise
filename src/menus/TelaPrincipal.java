@@ -1107,6 +1107,7 @@ public class TelaPrincipal extends JFrame {
 
         AnalisadorRisco analisador = new AnalisadorRisco();
         ResultadoRisco resultado = analisador.classificar(projeto, LocalDate.now());
+        AnalisadorProgresso progresso = new AnalisadorProgresso();
 
         nivelRiscoProjeto.setText("Nível de risco: " + resultado.getNivel().getRotulo() + " | Progresso: "
                                   + progresso.descreverProgresso(projeto));
