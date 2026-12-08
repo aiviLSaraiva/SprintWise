@@ -452,9 +452,9 @@ public class TelaPrincipal extends JFrame {
     }
 
     private JPanel criarTelaDisciplinas() {
-        JPanel painel = new JPanel(new BorderLayout());
+        JPanel painel = new JPanel(new BorderLayout(0, 12));
 
-        JPanel topo = new JPanel(new BorderLayout());
+        JPanel topo = new JPanel(new BorderLayout(8, 0));
 
         JPanel textos = new JPanel();
 
@@ -485,7 +485,7 @@ public class TelaPrincipal extends JFrame {
 
         JPanel acoes = new JPanel(new BorderLayout());
 
-        JPanel botoes = new JPanel(new GridLayout(1, 2, 10, 0));
+        JPanel botoes = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 5));
 
         botoes.add(editar);
         botoes.add(remover);
@@ -785,9 +785,9 @@ public class TelaPrincipal extends JFrame {
     }
 
     private JPanel criarTelaProjetosTarefas() {
-        JPanel painel = new JPanel(new BorderLayout());
+        JPanel painel = new JPanel(new BorderLayout(0, 12));
 
-        JPanel topo = new JPanel(new BorderLayout());
+        JPanel topo = new JPanel(new BorderLayout(8, 0));
 
         JPanel textos = new JPanel();
 
@@ -1114,9 +1114,9 @@ public class TelaPrincipal extends JFrame {
     }
 
     private JPanel criarTelaEventos() {
-        JPanel painel = new JPanel(new BorderLayout());
+        JPanel painel = new JPanel(new BorderLayout(0, 12));
 
-        JPanel topo = new JPanel(new BorderLayout());
+        JPanel topo = new JPanel(new BorderLayout(8, 0));
 
         JPanel textos = new JPanel();
 
@@ -1143,7 +1143,7 @@ public class TelaPrincipal extends JFrame {
         JButton excluir = new JButton("Excluir");
         editar.addActionListener(acao -> editarEventoSelecionado());
         excluir.addActionListener(acao -> removerEventoSelecionado());
-        JPanel botoes = new JPanel(new GridLayout(1, 2, 10, 0));
+        JPanel botoes = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 5));
 
         botoes.add(editar);
         botoes.add(excluir);
