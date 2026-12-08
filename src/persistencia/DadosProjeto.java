@@ -1,7 +1,6 @@
 package persistencia;
 
 import java.io.Serializable;
-import java.util.ArrayList;
 import java.util.List;
 import modelo.Disciplina;
 import modelo.Evento;
@@ -15,10 +14,6 @@ public class DadosProjeto implements Serializable {
     private List<Evento> eventos;
     private List<Extracurricular> extracurriculares;
 
-    public DadosProjeto(List<Disciplina> disciplinas, List<Projeto> projetos, List<Evento> eventos) {
-        this(disciplinas, projetos, eventos, new ArrayList<Extracurricular>());
-    }
-
     public DadosProjeto(List<Disciplina> disciplinas, List<Projeto> projetos,
                         List<Evento> eventos, List<Extracurricular> extracurriculares) {
         this.disciplinas = disciplinas;
@@ -30,7 +25,5 @@ public class DadosProjeto implements Serializable {
     public List<Disciplina> getDisciplinas() { return disciplinas; }
     public List<Projeto> getProjetos() { return projetos; }
     public List<Evento> getEventos() { return eventos; }
-    public List<Extracurricular> getExtracurriculares() {
-        return extracurriculares == null ? new ArrayList<Extracurricular>() : extracurriculares;
-    }
+    public List<Extracurricular> getExtracurriculares() { return extracurriculares; }
 }
