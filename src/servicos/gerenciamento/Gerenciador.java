@@ -10,5 +10,3 @@ import java.util.List;
 
         List<T> listar();
     }
-
-}
