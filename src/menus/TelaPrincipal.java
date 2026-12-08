@@ -49,7 +49,6 @@ import gerenciamento.EventoManager;
 import gerenciamento.ExtracurricularManager;
 import analise.AnalisadorProgresso;
 import analise.AnalisadorRisco;
-import analise.NivelRisco;
 import persistencia.DadosProjeto;
 import persistencia.GerenciadorArquivos;
 
