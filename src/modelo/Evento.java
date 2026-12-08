@@ -67,7 +67,3 @@ public class Evento extends Atividade {
               realmente corresponde a um método herdado*/
     public String toString() { return getTitulo(); }
 }
-loca numa lista ou caixa de selecao
-    @Override
-    public String toString() { return getTitulo(); }
-}
